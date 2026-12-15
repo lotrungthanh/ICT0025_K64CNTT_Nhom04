@@ -1,0 +1,142 @@
+:root {
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.login-page,
+.register-page {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: #eef3f6;
+    color: #263238;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.login-card,
+.register-card {
+    width: 380px;
+    max-width: calc(100% - 32px);
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #dce4e8;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(31, 56, 75, 0.12);
+}
+
+.register-card {
+    width: 420px;
+}
+
+.login-card h1,
+.register-card h1 {
+    margin: 0 0 5px;
+    text-align: center;
+    color: #1f4e46;
+    font-size: 22px;
+}
+
+.login-card .sub-title,
+.register-card .sub-title {
+    margin: 0 0 16px;
+    text-align: center;
+    color: #66756f;
+    font-size: 14px;
+}
+
+.login-card label,
+.register-card label {
+    display: block;
+    margin: 10px 0 5px;
+    color: #34495e;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-card input,
+.register-card input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #cfd8dc;
+    border-radius: 6px;
+    outline: none;
+    padding: 8px 10px;
+    background: #ffffff;
+    color: #263238;
+    font-size: 14px;
+}
+
+.login-card input:focus,
+.register-card input:focus {
+    border-color: #228d9d;
+    box-shadow: 0 0 0 2px rgba(34, 141, 157, 0.12);
+}
+
+.login-card button,
+.register-card button {
+    width: 100%;
+    height: 40px;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 6px;
+    background: #228d9d;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-card button:hover,
+.register-card button:hover {
+    background: #187483;
+}
+
+.login-error,
+.register-message {
+    margin: 10px 0;
+    padding: 9px 10px;
+    border: 1px solid #f1b6bc;
+    border-radius: 6px;
+    background: #fdecef;
+    color: #8a2430;
+    font-size: 13px;
+}
+
+.login-success {
+    margin: 10px 0;
+    padding: 9px 10px;
+    border: 1px solid #a9d6b8;
+    border-radius: 6px;
+    background: #edf8f1;
+    color: #28643a;
+    font-size: 13px;
+}
+
+.home-link,
+.link {
+    display: block;
+    margin-top: 9px;
+    color: #187483;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.home-link:hover,
+.link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-card,
+    .register-card {
+        width: 100%;
+        max-width: 100%;
+        padding: 18px;
+    }
+}
