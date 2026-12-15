@@ -6,6 +6,8 @@
 - danh sách thành viên:
  + Lò Trung Thành
  + Tòng Đức Hiệu
+ + Tamon Viseth
+ + Thinnaly Bounchan
 ## Yêu cầu môi trường
 
 - Windows với XAMPP (Apache, PHP, MySQL/MariaDB) hoặc môi trường tương đương.
@@ -21,4 +23,4 @@
 
 ## chưa hoàn thiện
  
- code chưa gộp hết l thể thống nhất được còn sửa dụng quá nhiều 
+ code chưa gộp hết l thể thống nhất được còn sửa dụng quá nhiều Ai
