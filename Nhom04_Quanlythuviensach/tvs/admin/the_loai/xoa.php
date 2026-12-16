@@ -1,10 +1,13 @@
 ﻿<?php
 require_once __DIR__ . '/../auth.php';
 require_admin();
-?>
-<?php
+require_post_csrf();
 require_once __DIR__ . '/../../db_connect.php';
-$id = (int)$_GET['id'];
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if (!$id || $id < 1) {
+    header('Location: index.php');
+    exit;
+}
 $check = $conn->prepare("SELECT ma_sach FROM sach WHERE ma_the_loai=? LIMIT 1");
 $check->bind_param('i', $id);
 $check->execute();

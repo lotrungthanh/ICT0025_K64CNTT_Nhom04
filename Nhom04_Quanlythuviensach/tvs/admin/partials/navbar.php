@@ -12,7 +12,14 @@ require_once __DIR__ . '/../auth.php';
                 <li class="nav-item"><a class="nav-link" href="/tvs/admin/books.php">Quản lý sách</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/admin/the_loai/index.php">Thể loại</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/index.php">Khu vực thủ thư</a></li>
-                <li class="nav-item"><a class="nav-link" href="/tvs/logout.php">Đăng xuất</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/sach.php">Xem và sửa sách</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/baocao.php">Thống kê và báo cáo</a></li>
+                <li class="nav-item">
+                    <form method="post" action="/tvs/logout.php" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" class="nav-link border-0 bg-transparent">Đăng xuất</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

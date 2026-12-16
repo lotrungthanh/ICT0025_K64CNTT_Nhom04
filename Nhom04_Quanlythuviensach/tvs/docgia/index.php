@@ -15,6 +15,8 @@ if (!$isAdmin) {
 }
 
 require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/../partials/book_helpers.php';
+ensureBookGenreColumn($conn);
 
 $accountId = (int)$_SESSION['user']['ma_nguoi_dung'];
 $readerStmt = $conn->prepare(
@@ -35,7 +37,7 @@ $canBorrow = !$isAdmin
 
 if ($keyword !== '') {
     $stmt = $conn->prepare(
-        "SELECT ma_sach, ten_sach, tac_gia, nam_xuat_ban, tong_so_ban, so_ban_con
+        "SELECT ma_sach, ten_sach, tac_gia, nam_xuat_ban, tong_so_ban, so_ban_con, anh_bia
          FROM sach
          WHERE ten_sach LIKE ? OR tac_gia LIKE ?
          ORDER BY ma_sach ASC"
@@ -46,28 +48,28 @@ if ($keyword !== '') {
     $result = $stmt->get_result();
 } else {
     $result = $conn->query(
-        "SELECT ma_sach, ten_sach, tac_gia, nam_xuat_ban, tong_so_ban, so_ban_con
+        "SELECT ma_sach, ten_sach, tac_gia, nam_xuat_ban, tong_so_ban, so_ban_con, anh_bia
          FROM sach
          ORDER BY ma_sach ASC"
     );
 }
 
 $sampleTitles = [
-    'Những Tấm Lòng Cao Cả',
-    'Đắc Nhân Tâm',
-    'Mặc Kệ Thiên Hạ',
-    'Nhà Giả Kim',
-    'Lạc Khỏi Ngân Hà',
-    'Dế Mèn Phiêu Lưu Ký'
-];
+    'Những tấm lòng cao cả ',
+    'Thành Phố Bạc',
+    'Nhật Ký Thiên Hà',
+    'Kim Loại Thức Tỉnh',
+    'Cổng Kỷ Nguyên',
+    'Đồng Hồ Tơ Sợi'
+     ];
 
 $coverMap = [
-    'Những Tấm Lòng Cao Cả' => '/tvs/images/covers/nhung-tam-long-cao-ca.png',
-    'Đắc Nhân Tâm' => '/tvs/images/covers/dac-nhan-tam.png',
-    'Mặc Kệ Thiên Hạ' => '/tvs/images/covers/mac-ke-thien-ha.jpg',
-    'Nhà Giả Kim' => '/tvs/images/covers/nha-gia-kim.jpg',
-    'Lạc Khỏi Ngân Hà' => '/tvs/images/covers/lac-khoi-ngan-ha.jpg',
-    'Dế Mèn Phiêu Lưu Ký' => '/tvs/images/covers/de-men-phieu-luu-ky.png'
+    'Những tấm lòng cao cả ' => '/tvs/images/covers/1.jpg',
+    'Thành Phố Bạc' => '/tvs/images/covers/121.png',
+    'Nhật Ký Thiên Hà' => '/tvs/images/covers/3232.png',
+    'Kim Loại Thức Tỉnh' => '/tvs/images/covers/23.png',
+    'Cổng Kỷ Nguyên' => '/tvs/images/covers/cong-ky-nguyen.svg',
+    'Đồng Hồ Tơ Sợi' => '/tvs/images/covers/dong-ho-to-soi.svg'
 ];
 
 function readerCover(string $title, array $coverMap): string
@@ -118,26 +120,24 @@ function readerCover(string $title, array $coverMap): string
             </div>
         <?php endif; ?>
 
-        <div id="readerAjaxNotice" aria-live="polite"></div>
         <section class="reader-catalog">
             <div class="reader-section-heading">
                 <div>
                     <p class="reader-kicker">TUYỂN TẬP TRƯNG BÀY</p>
                     <h2>Kho sách ánh bạc</h2>
                 </div>
-                <form method="get" action="index.php" class="reader-search" role="search" id="readerSearchForm">
+                <form method="get" action="index.php" class="reader-search" role="search">
                     <label for="book-search" class="sr-only">Tìm kiếm sách</label>
                     <input id="book-search" name="keyword" type="search" value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>" placeholder="Tên sách hoặc tác giả">
                     <button type="submit">Tìm</button>
                 </form>
             </div>
 
-            <div id="readerBookResults">
-                <?php if ($result->num_rows > 0): ?>
-                    <div class="reader-book-grid">
+            <?php if ($result->num_rows > 0): ?>
+                <div class="reader-book-grid">
                     <?php while ($book = $result->fetch_assoc()):
                         $title = (string)$book['ten_sach'];
-                        $cover = readerCover($title, $coverMap);
+                        $cover = !empty($book['anh_bia']) ? (string)$book['anh_bia'] : readerCover($title, $coverMap);
                         $available = (int)$book['so_ban_con'];
                         $total = (int)$book['tong_so_ban'];
                     ?>
@@ -169,15 +169,14 @@ function readerCover(string $title, array $coverMap): string
                             </div>
                         </article>
                     <?php endwhile; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="reader-empty">
-                        <h3>Không tìm thấy tác phẩm</h3>
-                        <p>Thử tên sách hoặc tên tác giả khác.</p>
-                        <a href="index.php">Xem toàn bộ kho sách</a>
-                    </div>
-                <?php endif; ?>
-            </div>
+                </div>
+            <?php else: ?>
+                <div class="reader-empty">
+                    <h3>Không tìm thấy tác phẩm</h3>
+                    <p>Thử tên sách hoặc tên tác giả khác.</p>
+                    <a href="index.php">Xem toàn bộ kho sách</a>
+                </div>
+            <?php endif; ?>
         </section>
     </main>
 
@@ -185,7 +184,7 @@ function readerCover(string $title, array $coverMap): string
     <div class="modal fade" id="borrowModal" tabindex="-1" aria-labelledby="borrowModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content reader-modal">
-                <form method="post" action="borrow.php" id="borrowForm">
+                <form method="post" action="borrow.php">
                     <div class="modal-header border-0">
                         <div>
                             <p class="reader-kicker mb-1">YÊU CẦU MƯỢN</p>
@@ -195,7 +194,6 @@ function readerCover(string $title, array $coverMap): string
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body">
-                        <div id="borrowFormNotice" class="reader-notice" role="alert" hidden></div>
                         <p class="reader-selected-book">Sách: <strong id="borrowBookTitle"></strong></p>
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="ma_sach" id="borrowBookId">
@@ -216,242 +214,14 @@ function readerCover(string $title, array $coverMap): string
         </div>
     </div>
 
-    <?php endif; ?>
     <script>
-        const readerCoverMap = <?= json_encode($coverMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
-        const readerCanBorrow = <?= $canBorrow ? 'true' : 'false' ?>;
-        const readerIsAdmin = <?= $isAdmin ? 'true' : 'false' ?>;
-        const bookResults = document.getElementById('readerBookResults');
-        const searchForm = document.getElementById('readerSearchForm');
-        const searchInput = document.getElementById('book-search');
-        const ajaxNotice = document.getElementById('readerAjaxNotice');
-        let searchController = null;
-        let searchTimer = null;
-
-        function showCatalogNotice(message, type, linkText, linkHref) {
-            ajaxNotice.replaceChildren();
-            if (!message) {
-                ajaxNotice.removeAttribute('class');
-                return;
-            }
-            ajaxNotice.className = 'reader-notice reader-notice-' + type;
-            ajaxNotice.appendChild(document.createTextNode(message));
-            if (linkText && linkHref) {
-                const link = document.createElement('a');
-                link.href = linkHref;
-                link.textContent = linkText;
-                ajaxNotice.appendChild(document.createTextNode(' '));
-                ajaxNotice.appendChild(link);
-            }
-        }
-
-        async function readJsonResponse(response) {
-            const contentType = response.headers.get('content-type') || '';
-            if (!contentType.includes('application/json')) {
-                throw new Error('Máy chủ không trả dữ liệu hợp lệ. Vui lòng tải lại trang.');
-            }
-            return response.json();
-        }
-
-        function createBookCard(book) {
-            const title = String(book.ten_sach || '');
-            const article = document.createElement('article');
-            article.className = 'reader-book-card';
-
-            const coverLink = document.createElement('a');
-            coverLink.className = 'reader-cover-link';
-            coverLink.href = 'read.php?title=' + encodeURIComponent(title);
-            const image = document.createElement('img');
-            image.src = readerCoverMap[title] || '/tvs/images/covers/default-future.svg';
-            image.alt = 'Bìa sách ' + title;
-            coverLink.appendChild(image);
-            const ribbon = document.createElement('span');
-            ribbon.className = 'reader-read-ribbon';
-            ribbon.textContent = 'Đọc thử';
-            coverLink.appendChild(ribbon);
-            article.appendChild(coverLink);
-
-            const meta = document.createElement('div');
-            meta.className = 'reader-book-meta';
-            const author = document.createElement('p');
-            author.textContent = String(book.tac_gia || '');
-            meta.appendChild(author);
-            const heading = document.createElement('h3');
-            heading.textContent = title;
-            meta.appendChild(heading);
-
-            const footer = document.createElement('div');
-            footer.className = 'reader-card-footer';
-            const available = Number(book.so_ban_con) || 0;
-            const total = Number(book.tong_so_ban) || 0;
-            const stock = document.createElement('span');
-            stock.className = available > 0 ? 'reader-stock' : 'reader-stock reader-stock-empty';
-            stock.textContent = available > 0 ? 'Còn ' + available + '/' + total : 'Hết bản';
-            footer.appendChild(stock);
-
-            const actions = document.createElement('div');
-            actions.className = 'reader-actions';
-            const readLink = document.createElement('a');
-            readLink.className = 'reader-read-button';
-            readLink.href = coverLink.href;
-            readLink.textContent = 'Đọc';
-            actions.appendChild(readLink);
-
-            if (readerIsAdmin) {
-                const badge = document.createElement('span');
-                badge.className = 'reader-demo-badge';
-                badge.textContent = 'Xem thử';
-                actions.appendChild(badge);
-            } else {
-                const borrowButton = document.createElement('button');
-                borrowButton.type = 'button';
-                borrowButton.className = 'reader-borrow-button';
-                if (!readerCanBorrow) {
-                    borrowButton.disabled = true;
-                    borrowButton.textContent = 'Cần thẻ';
-                } else {
-                    borrowButton.dataset.bsToggle = 'modal';
-                    borrowButton.dataset.bsTarget = '#borrowModal';
-                    borrowButton.dataset.bookId = String(book.ma_sach);
-                    borrowButton.dataset.bookTitle = title;
-                    borrowButton.disabled = available <= 0;
-                    borrowButton.textContent = available > 0 ? 'Mượn' : 'Hết';
-                }
-                actions.appendChild(borrowButton);
-            }
-
-            footer.appendChild(actions);
-            meta.appendChild(footer);
-            article.appendChild(meta);
-            return article;
-        }
-
-        function renderBooks(books) {
-            bookResults.replaceChildren();
-            if (books.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'reader-empty';
-                const heading = document.createElement('h3');
-                heading.textContent = 'Không tìm thấy tác phẩm';
-                const message = document.createElement('p');
-                message.textContent = 'Thử tên sách hoặc tên tác giả khác.';
-                const link = document.createElement('a');
-                link.href = 'index.php';
-                link.textContent = 'Xem toàn bộ kho sách';
-                empty.append(heading, message, link);
-                bookResults.appendChild(empty);
-                return;
-            }
-
-            const grid = document.createElement('div');
-            grid.className = 'reader-book-grid';
-            books.forEach(function (book) {
-                grid.appendChild(createBookCard(book));
-            });
-            bookResults.appendChild(grid);
-        }
-
-        async function searchBooks(keyword) {
-            if (searchController) {
-                searchController.abort();
-            }
-            searchController = new AbortController();
-            const url = new URL('ajax.php', window.location.href);
-            url.searchParams.set('action', 'search_books');
-            url.searchParams.set('keyword', keyword);
-
-            const response = await fetch(url, {
-                headers: { 'Accept': 'application/json' },
-                signal: searchController.signal
-            });
-            const result = await readJsonResponse(response);
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || 'Không thể tìm sách lúc này.');
-            }
-
-            renderBooks(result.data);
-            showCatalogNotice('', 'info');
-            const currentUrl = new URL(window.location.href);
-            if (keyword) {
-                currentUrl.searchParams.set('keyword', keyword);
-            } else {
-                currentUrl.searchParams.delete('keyword');
-            }
-            window.history.replaceState(null, '', currentUrl);
-        }
-
-        searchInput.addEventListener('input', function () {
-            window.clearTimeout(searchTimer);
-            searchTimer = window.setTimeout(function () {
-                searchBooks(searchInput.value.trim()).catch(function (error) {
-                    if (error.name !== 'AbortError') {
-                        const message = error.name === 'TypeError'
-                            ? 'Không thể kết nối máy chủ. Vui lòng thử lại.'
-                            : error.message;
-                        showCatalogNotice(message, 'danger');
-                    }
-                });
-            }, 250);
-        });
-
-        searchForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            window.clearTimeout(searchTimer);
-            searchBooks(searchInput.value.trim()).catch(function () {
-                const fallbackUrl = new URL('index.php', window.location.href);
-                if (searchInput.value.trim()) {
-                    fallbackUrl.searchParams.set('keyword', searchInput.value.trim());
-                }
-                window.location.assign(fallbackUrl);
-            });
-        });
-
-        document.getElementById('borrowModal')?.addEventListener('show.bs.modal', function (event) {
+        document.getElementById("borrowModal")?.addEventListener("show.bs.modal", function (event) {
             const button = event.relatedTarget;
-            if (!button) {
-                return;
-            }
-            document.getElementById('borrowBookId').value = button.getAttribute('data-book-id');
-            document.getElementById('borrowBookTitle').textContent = button.getAttribute('data-book-title');
-            const formNotice = document.getElementById('borrowFormNotice');
-            formNotice.hidden = true;
-            formNotice.textContent = '';
-        });
-
-        document.getElementById('borrowForm')?.addEventListener('submit', async function (event) {
-            event.preventDefault();
-            const form = event.currentTarget;
-            const submitButton = form.querySelector('button[type="submit"]');
-            const formNotice = document.getElementById('borrowFormNotice');
-            submitButton.disabled = true;
-            submitButton.textContent = 'Đang gửi...';
-
-            try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    body: new FormData(form),
-                    headers: { 'Accept': 'application/json' }
-                });
-                const result = await readJsonResponse(response);
-                if (!response.ok || !result.success) {
-                    throw new Error(result.message || 'Không thể gửi yêu cầu lúc này.');
-                }
-
-                formNotice.hidden = true;
-                showCatalogNotice(result.message, 'success', 'Xem phiếu yêu cầu', 'requests.php');
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('borrowModal')).hide();
-            } catch (error) {
-                formNotice.className = 'reader-notice reader-notice-danger';
-                formNotice.textContent = error.name === 'TypeError'
-                    ? 'Không thể kết nối máy chủ. Vui lòng thử lại.'
-                    : error.message;
-                formNotice.hidden = false;
-            } finally {
-                submitButton.disabled = false;
-                submitButton.textContent = 'Gửi yêu cầu và xem phiếu';
-            }
+            document.getElementById("borrowBookId").value = button.getAttribute("data-book-id");
+            document.getElementById("borrowBookTitle").textContent = button.getAttribute("data-book-title");
         });
     </script>
+    <?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

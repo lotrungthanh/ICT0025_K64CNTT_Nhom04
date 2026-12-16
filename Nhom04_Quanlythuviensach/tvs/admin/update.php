@@ -7,6 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: books.php");
     exit;
 }
+require_post_csrf();
 
 $id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
 $name = trim($_POST["ten_sach"] ?? "");
@@ -17,7 +18,7 @@ $genreInput = trim($_POST["ma_the_loai"] ?? "");
 $genreId = $genreInput === "" ? null : filter_var($genreInput, FILTER_VALIDATE_INT);
 $totalCopies = filter_var($_POST["tong_so_ban"] ?? null, FILTER_VALIDATE_INT);
 $availableCopies = filter_var($_POST["so_ban_con"] ?? null, FILTER_VALIDATE_INT);
-if (!$id || $name === "" || $author === "" || strlen($author) > 100 || ($yearInput !== "" && ($year === false || $year < 1901 || $year > (int)date("Y") + 1))) {
+if (!$id || $name === "" || mb_strlen($name, 'UTF-8') > 255 || $author === "" || mb_strlen($author, 'UTF-8') > 100 || ($yearInput !== "" && ($year === false || $year < 1901 || $year > (int)date("Y") + 1))) {
     exit("Vui lòng nhập tên sách, tác giả và năm xuất bản hợp lệ.");
 }
 if ($genreInput !== "" && (!$genreId || $genreId < 1)) {

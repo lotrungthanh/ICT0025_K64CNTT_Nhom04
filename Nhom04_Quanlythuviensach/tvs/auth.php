@@ -1,6 +1,19 @@
 <?php
 // Dùng chung cho đăng nhập và kiểm tra quyền trong toàn bộ ứng dụng.
+date_default_timezone_set('Asia/Ho_Chi_Minh');
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Lax');
+    $https = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/tvs/',
+        'secure' => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -20,6 +33,14 @@ function csrf_token(): string
 function verify_csrf_token($token): bool
 {
     return is_string($token) && hash_equals(csrf_token(), $token);
+}
+
+function require_post_csrf(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        http_response_code(400);
+        exit('Yêu cầu không hợp lệ hoặc phiên làm việc đã hết hạn. Vui lòng tải lại trang.');
+    }
 }
 
 function require_login(): void

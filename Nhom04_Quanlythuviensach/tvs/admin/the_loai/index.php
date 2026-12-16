@@ -51,7 +51,11 @@ $result = mysqli_query($conn, "SELECT ma_the_loai, ten_the_loai FROM the_loai OR
                         <td class="fw-bold text-primary"><?= htmlspecialchars($row['ten_the_loai'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="text-center">
                             <a href="sua.php?id=<?= (int)$row['ma_the_loai'] ?>" class="btn btn-warning btn-sm">Sửa</a>
-                            <a href="xoa.php?id=<?= (int)$row['ma_the_loai'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Xóa thể loại này?')">Xóa</a>
+                            <form action="xoa.php" method="post" class="d-inline" onsubmit="return confirm('Xóa thể loại này?')">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="id" value="<?= (int)$row['ma_the_loai'] ?>">
+                                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                            </form>
                         </td>
                     </tr>
                     <?php endwhile; ?>

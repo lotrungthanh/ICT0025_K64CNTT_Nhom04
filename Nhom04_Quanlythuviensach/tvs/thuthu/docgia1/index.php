@@ -106,9 +106,11 @@ $docGias = $stmt->fetchAll();
                                     <a href="lich_su.php?id=<?= $dg['ma_doc_gia'] ?>" class="btn btn-sm btn-info text-white">Lịch sử</a>
                                     <a href="/tvs/thuthu/yeu_cau_muon/index.php" class="btn btn-sm btn-primary">Yêu cầu</a>
                                     <a href="sua.php?id=<?= $dg['ma_doc_gia'] ?>" class="btn btn-sm btn-warning">Sửa</a>
-                                    <a href="xoa.php?id=<?= $dg['ma_doc_gia'] ?>" 
-                                       class="btn btn-sm btn-danger"
-                                       onclick="return confirm('Bạn có chắc muốn xóa độc giả <?= htmlspecialchars($dg['ho_ten']) ?>?');">Xóa</a>
+                                    <form action="xoa.php" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa độc giả này?');">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="id" value="<?= (int)$dg['ma_doc_gia'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

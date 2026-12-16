@@ -717,3 +717,19 @@ body.borrow-form-page {
     body > .container > .d-flex h2 { font-size: 1.25rem; }
     .auth-shell { margin-top: 2rem; }
 }
+
+.book-cover-thumb { width:52px; height:68px; object-fit:cover; border-radius:6px; border:1px solid #dde7e8; background:#eef3f3; }
+.book-cover-empty { color:#8a9a9f; font-size:.78rem; }
+.report-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:24px 0; }
+.report-stats article { display:grid; gap:6px; min-height:145px; align-content:center; padding:18px; border:1px solid #e2e9ec; border-radius:12px; background:#f8fbfb; }
+.report-stats article span { color:#657f87; font-size:.82rem; font-weight:700; }
+.report-stats article strong { color:#1d6670; font-size:2rem; line-height:1; }
+.report-stats article small { color:#7b8d92; }
+.report-grid { display:grid; grid-template-columns:1fr; gap:24px; }
+.report-grid h2 { margin:0 0 12px; color:#29434d; font-size:1.08rem; }
+@media (max-width:760px) { .report-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:420px) { .report-stats { grid-template-columns:1fr; } }
+
+.book-content-field { grid-column:1 / -1; }
+.book-form-grid textarea { width:100%; min-height:220px; resize:vertical; padding:10px 12px; border:1px solid #d5e0e3; border-radius:8px; background:#fff; color:#243b43; font:inherit; line-height:1.6; }
+.book-form-grid textarea:focus { outline:3px solid #d8eeee; border-color:#70aeb4; }

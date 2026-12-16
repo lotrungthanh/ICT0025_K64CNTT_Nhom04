@@ -18,6 +18,7 @@ $genres = $conn->query("SELECT ma_the_loai, ten_the_loai FROM the_loai ORDER BY 
         <?php include "partials/navbar.php"; ?>
         <h2 class="mt-3">Thêm sách mới</h2>
         <form action="insert.php" method="post">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
             <div class="mb-3 mt-3">
                 <label for="ten_sach" class="form-label">Tên sách <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="ten_sach" name="ten_sach" maxlength="255" required>

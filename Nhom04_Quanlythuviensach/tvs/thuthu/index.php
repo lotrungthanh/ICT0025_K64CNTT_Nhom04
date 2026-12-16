@@ -69,6 +69,11 @@ require_once __DIR__ . '/auth.php';
                     <span class="action-copy"><strong>Duyệt yêu cầu trả</strong><small>Xác nhận sách được hoàn trả</small></span>
                     <span class="action-arrow" aria-hidden="true">↗</span>
                 </a>
+                <a class="librarian-action" href="/tvs/thuthu/baocao.php">
+                    <span class="action-number">06</span>
+                    <span class="action-copy"><strong>Thống kê và báo cáo</strong><small>Xem tổng sách và độc giả đang mượn</small></span>
+                    <span class="action-arrow" aria-hidden="true">↗</span>
+                </a>
             </nav>
         </section>
 

@@ -1,32 +1,93 @@
 <?php
 require_once __DIR__ . '/../auth.php';
 require_tvsdocgia_access();
+require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/../partials/book_helpers.php';
+ensureBookGenreColumn($conn);
 
+$isAdmin = ($_SESSION['user']['vai_tro'] ?? '') === 'quan_tri';
 $title = trim((string)($_GET['title'] ?? 'Tác phẩm mẫu'));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $isAdmin) {
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        http_response_code(400);
+        exit('Yêu cầu không hợp lệ. Hãy tải lại trang và thử lại.');
+    }
+
+    $oldTitle = trim((string)($_POST['old_title'] ?? ''));
+    $newTitle = trim((string)($_POST['ten_sach'] ?? ''));
+    $author = trim((string)($_POST['tac_gia'] ?? ''));
+    $yearRaw = trim((string)($_POST['nam_xuat_ban'] ?? ''));
+    $content = (string)($_POST['noi_dung'] ?? '');
+    $year = $yearRaw === '' ? null : filter_var($yearRaw, FILTER_VALIDATE_INT);
+
+    if ($oldTitle === '' || $newTitle === '' || mb_strlen($newTitle) > 255 || $author === '' || mb_strlen($author) > 100 || ($yearRaw !== '' && ($year === false || $year < 1901 || $year > (int)date('Y') + 1))) {
+        header('Location: read.php?title=' . rawurlencode($oldTitle ?: $title) . '&edit_error=1');
+        exit;
+    }
+
+    $cover = null;
+    if (isset($_FILES['anh_bia']) && ($_FILES['anh_bia']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+        $upload = $_FILES['anh_bia'];
+        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
+        if ($upload['size'] <= 5 * 1024 * 1024 && isset($allowed[$mime])) {
+            $uploadDir = __DIR__ . '/../images/covers';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $fileName = 'sach-' . time() . '-' . bin2hex(random_bytes(5)) . '.' . $allowed[$mime];
+            if (move_uploaded_file($upload['tmp_name'], $uploadDir . '/' . $fileName)) {
+                $cover = '/tvs/images/covers/' . $fileName;
+            }
+        }
+    }
+
+    $find = $conn->prepare('SELECT ma_sach FROM sach WHERE ten_sach=? LIMIT 1');
+    $find->bind_param('s', $oldTitle);
+    $find->execute();
+    $row = $find->get_result()->fetch_assoc();
+
+    if ($row) {
+        $bookId = (int)$row['ma_sach'];
+        if ($cover !== null) {
+            $update = $conn->prepare('UPDATE sach SET ten_sach=?, tac_gia=?, nam_xuat_ban=?, noi_dung=?, anh_bia=? WHERE ma_sach=?');
+            $update->bind_param('ssissi', $newTitle, $author, $year, $content, $cover, $bookId);
+        } else {
+            $update = $conn->prepare('UPDATE sach SET ten_sach=?, tac_gia=?, nam_xuat_ban=?, noi_dung=? WHERE ma_sach=?');
+            $update->bind_param('ssisi', $newTitle, $author, $year, $content, $bookId);
+        }
+        $update->execute();
+    }
+
+    header('Location: read.php?title=' . rawurlencode($newTitle) . '&saved=1');
+    exit;
+}
+
 $books = [
-    'Những Tấm Lòng Cao Cả' => [
+    'Những tấm lòng cao cả ' => [
         'author' => 'Nguyễn An Minh',
-        'cover' => '/tvs/images/covers/nhung-tam-long-cao-ca.png',
+        'cover' => '/tvs/images/covers/1.jpg',
         'subtitle' => 'Bản đồ của những vì sao đã quên',
         'chapters' => [
-            ['Chương I', 'Cánh cửa dưới ánh bạc', 'Khi bầu trời lần đầu đổi màu, cả thành phố nghe thấy tiếng gọi bằng kim loại từ bên dưới thềm Nam Cảng. Mai cầm chiếc la bàn tròn đặt lên bản đồ và nhận ra con đường đến Những Tấm Lòng Cao Cả chỉ xuất hiện dưới ánh trăng.'],
+            ['Chương I', 'Cánh cửa dưới ánh bạc', 'Khi bầu trời lần đầu đổi màu, cả thành phố nghe thấy tiếng gọi bằng kim loại từ bên dưới thềm Nam Cảng. Mai cầm chiếc la bàn tròn đặt lên bản đồ và nhận ra con đường đến Dấu Ấn Ngân Hà chỉ xuất hiện dưới ánh trăng.'],
             ['Chương II', 'Người giữ bản đồ', 'Người thủ thư cuối cùng trong tầng hầm không già đi như phần còn lại của thời gian. Ông nói rằng mỗi cuốn sách là một đường hầm, và mỗi độc giả là người chọn điểm đến.'],
             ['Chương III', 'Giữa hai vì sao', 'Trên boong tàu, Mai mở trang cuối cùng. Dấu ấn phát sáng tạo thành một cánh cổng, phía sau là cả một bầu trời đang chờ được viết tên.']
         ]
     ],
-    'Đắc Nhân Tâm' => [
+    'Thành Phố Bạc' => [
         'author' => 'Trần Vũ Lam',
-        'cover' => '/tvs/images/covers/dac-nhan-tam.png',
+        'cover' => '/tvs/images/covers/thanh-pho-bac.svg',
         'subtitle' => 'Dưới mái kim loại không còn bóng tối',
         'chapters' => [
-            ['Chương I', 'Buổi sáng thứ không tên', 'Đắc Nhân Tâm thức dậy bởi tiếng chuông thủy tinh. Lan theo ánh sáng lọt qua khe mái và phát hiện cả thành phố đang ghi nhớ giấc mơ của cô.'],
+            ['Chương I', 'Buổi sáng thứ không tên', 'Thành Phố Bạc thức dậy bởi tiếng chuông thủy tinh. Lan theo ánh sáng lọt qua khe mái và phát hiện cả thành phố đang ghi nhớ giấc mơ của cô.'],
             ['Chương II', 'Hành lang nhân tạo', 'Mỗi căn phòng chứa một ký ức. Mỗi cánh cửa dẫn đến một phiên bản khác của người từng sống ở đây.'],
             ['Chương III', 'Mặt trời kim loại', 'Lan không chọn quyền đổi thay quá khứ. Cô chọn giữ lại cả nỗi đau để thành phố có thể được gọi bằng tên thật.']
         ]
     ],
-    'Mặc Kệ Thiên Hạ' => [
+    'Nhật Ký Thiên Hà' => [
         'author' => 'Hà Nguyệt',
-        'cover' => '/tvs/images/covers/mac-ke-thien-ha.jpg',
+        'cover' => '/tvs/images/covers/nhat-ky-thien-ha.svg',
         'subtitle' => 'Những dòng sông ánh sáng',
         'chapters' => [
             ['Chương I', 'Trang viết đầu tiên', 'Ngày đầu tiên rời Trái Đất, Linh viết vào nhật ký một câu: hãy để khoảng lặng còn đủ lớn để nghe.'],
@@ -34,9 +95,9 @@ $books = [
             ['Chương III', 'Thư gửi về nhà', 'Cô gửi về một lá thư không có địa chỉ. Lá thư chỉ chứa màu của bình minh tại điểm không thời gian.']
         ]
     ],
-    'Nhà Giả Kim' => [
+    'Kim Loại Thức Tỉnh' => [
         'author' => 'Lê Minh Khôi',
-        'cover' => '/tvs/images/covers/nha-gia-kim.jpg',
+        'cover' => '/tvs/images/covers/kim-loai-thuc-tinh.svg',
         'subtitle' => 'Đấu trường của những ý niệm',
         'chapters' => [
             ['Chương I', 'Tiếng rung trong chân không', 'Robot cũ X-9 nghe thấy một tiếng chuông không có trong hệ thống. Nó gọi đó là ký ức đầu tiên.'],
@@ -44,9 +105,9 @@ $books = [
             ['Chương III', 'Ngày kim loại thức tỉnh', 'Mọi cơ cấu dừng lại một nhịp. Từ tâm nhà máy, X-9 lặp lại câu nói từng thuộc về con người: chúng ta được sinh ra để chọn.']
         ]
     ],
-    'Lạc Khỏi Ngân Hà' => [
+    'Cổng Kỷ Nguyên' => [
         'author' => 'Phạm Thiên Dương',
-        'cover' => '/tvs/images/covers/lac-khoi-ngan-ha.jpg',
+        'cover' => '/tvs/images/covers/cong-ky-nguyen.svg',
         'subtitle' => 'Cánh cửa giữa hôm nay và mai',
         'chapters' => [
             ['Chương I', 'Tiếng pháo sớm', 'Cổng xuất hiện sau lễ đón kỷ nguyên mới, mang hình dáng một vòng tròn hạt mưa.'],
@@ -54,9 +115,9 @@ $books = [
             ['Chương III', 'Thời gian chưa đóng cửa', 'An chọn quay về và nói cho mọi người rằng tương lai không phải nơi chờ, mà là điều đang được tạo ra bây giờ.']
         ]
     ],
-    'Dế Mèn Phiêu Lưu Ký' => [
+    'Đồng Hồ Tơ Sợi' => [
         'author' => 'Đỗ Hạ Vy',
-        'cover' => '/tvs/images/covers/de-men-phieu-luu-ky.png',
+        'cover' => '/tvs/images/covers/dong-ho-to-soi.svg',
         'subtitle' => 'Thời gian là thứ có thể giữ được',
         'chapters' => [
             ['Chương I', 'Tiếng kim thứ ba', 'Một đồng hồ bỏ lỡ nhịp ba giây mỗi sáng. Trong ba giây đó, mọi ký ức đều trở nên có thể thay đổi.'],
@@ -76,24 +137,82 @@ $book = $books[$title] ?? [
         ['Chương III', 'Chương mở ra tương lai', 'Cuốn sách kết thúc ở đây nhưng không đóng lại; hành trình tiếp tục trong trí tưởng tượng của người đọc.']
     ]
 ];
+
+$stmtCover = $conn->prepare('SELECT ma_sach, anh_bia, tac_gia, nam_xuat_ban, noi_dung FROM sach WHERE ten_sach=? LIMIT 1');
+$stmtCover->bind_param('s', $title);
+$stmtCover->execute();
+$dbBook = $stmtCover->get_result()->fetch_assoc() ?: [];
+if ($dbBook) {
+    if (!empty($dbBook['tac_gia'])) {
+        $book['author'] = (string)$dbBook['tac_gia'];
+    }
+    if (!empty($dbBook['anh_bia'])) {
+        $book['cover'] = (string)$dbBook['anh_bia'];
+    }
+    if (trim((string)($dbBook['noi_dung'] ?? '')) !== '') {
+        $book['chapters'] = [[
+            'Nội dung sách',
+            'Tác phẩm đầy đủ',
+            (string)$dbBook['noi_dung']
+        ]];
+    }
+}
+$adminContent = trim((string)($dbBook['noi_dung'] ?? ''));
+if ($adminContent === '' && !empty($book['chapters'])) {
+    $adminContent = implode("\n\n", array_map(function ($chapter) {
+        return trim($chapter[0] . '\n' . $chapter[1] . '\n' . $chapter[2]);
+    }, $book['chapters']));
+}
+$adminCsrf = $isAdmin ? csrf_token() : '';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <?php include "partials/head.php"; ?>
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> | Đọc thử</title>
-    <link rel="stylesheet" href="/tvs/assests/css/pages/docgia-index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/tvs/assests/css/pages/docgia-index.css?v=<?= filemtime(__DIR__ . '/../assests/css/pages/docgia-index.css') ?>">
 </head>
 <body class="reader-reader-shell">
     <?php include "partials/navbar.php"; ?>
-    <main class="reader-reader">
+    <main class="reader-reader<?= $isAdmin ? ' reader-reader-admin' : '' ?>">
+        <?php if ($isAdmin): ?>
+            <?php if (isset($_GET['edit_error'])): ?>
+                <div class="reader-admin-edit-notice">Thông tin chỉnh sửa chưa hợp lệ. Vui lòng kiểm tra lại.</div>
+            <?php elseif (isset($_GET['saved'])): ?>
+                <div class="reader-admin-edit-success">Đã lưu thay đổi sách thành công.</div>
+            <?php endif; ?>
+            <form class="reader-admin-editor" method="post" action="read.php?title=<?= rawurlencode($title) ?>" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($adminCsrf, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="old_title" value="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>">
+                <div class="reader-admin-editor-heading">
+                    <div class="reader-admin-heading-copy">
+                        <span class="reader-admin-badge">QUẢN TRỊ</span>
+                        <strong>Chỉnh sửa thông tin sách</strong>
+                        <small>Cập nhật nội dung và xem trước ngay bên dưới.</small>
+                    </div>
+                    <div class="reader-admin-actions" aria-label="Thao tác với sách">
+                        <a class="reader-admin-back" href="/tvs/admin/index.php">← Trang quản trị</a>
+                        <button class="reader-admin-save" type="submit">Lưu thay đổi</button>
+                    </div>
+                </div>
+                <div class="reader-admin-fields">
+                    <label><span class="reader-admin-field-label">Tên sách</span><input type="text" name="ten_sach" maxlength="255" required value="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><span class="reader-admin-field-label">Tác giả</span><input type="text" name="tac_gia" maxlength="100" required value="<?= htmlspecialchars($book['author'], ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><span class="reader-admin-field-label">Năm xuất bản</span><input type="number" name="nam_xuat_ban" min="1901" max="<?= (int)date('Y') + 1 ?>" value="<?= htmlspecialchars((string)($dbBook['nam_xuat_ban'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><span class="reader-admin-field-label">Ảnh bìa mới</span><input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif"><small class="reader-admin-field-help">JPG, PNG, WEBP hoặc GIF · tối đa 5 MB</small></label>
+                    <label class="reader-admin-content"><span class="reader-admin-field-label">Nội dung sách</span><textarea name="noi_dung" rows="10"><?= htmlspecialchars($adminContent, ENT_QUOTES, 'UTF-8') ?></textarea><small class="reader-admin-field-help">Nội dung này sẽ xuất hiện trong bản đọc thử của độc giả.</small></label>
+                </div>
+            </form>
+        <?php endif; ?>
         <aside class="reader-reader-cover">
+            <?php if ($isAdmin): ?><p class="reader-admin-preview-label">BẢN XEM TRƯỚC</p><?php endif; ?>
             <img src="<?= htmlspecialchars($book['cover'], ENT_QUOTES, 'UTF-8') ?>" alt="Bìa <?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>">
-            <a href="index.php">← Kho sách</a>
+            <a class="reader-reader-cover-back" href="index.php">← Quay lại kho sách</a>
         </aside>
         <article class="reader-reader-page">
             <header>
-                <p>TVS • BẢN ĐỌC THỬ</p>
+                <p> BẢN ĐỌC THỬ</p>
                 <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
                 <h2><?= htmlspecialchars($book['subtitle'], ENT_QUOTES, 'UTF-8') ?></h2>
                 <div><?= htmlspecialchars($book['author'], ENT_QUOTES, 'UTF-8') ?></div>
@@ -102,12 +221,12 @@ $book = $books[$title] ?? [
                 <section>
                     <span><?= htmlspecialchars($chapter[0], ENT_QUOTES, 'UTF-8') ?></span>
                     <h3><?= htmlspecialchars($chapter[1], ENT_QUOTES, 'UTF-8') ?></h3>
-                    <p><?= htmlspecialchars($chapter[2], ENT_QUOTES, 'UTF-8') ?></p>
+                    <p><?= nl2br(htmlspecialchars($chapter[2], ENT_QUOTES, 'UTF-8')) ?></p>
                 </section>
             <?php endforeach; ?>
             <footer>
-                <span>TVS ARCHIVE</span>
-                <button type="button" onclick="window.print()">In trang đọc thử</button>
+                <span>TVS • Bản đọc thử của <?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>
+                </span>
             </footer>
         </article>
     </main>

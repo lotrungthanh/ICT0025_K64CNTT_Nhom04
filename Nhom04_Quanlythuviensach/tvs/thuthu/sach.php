@@ -11,6 +11,48 @@ function bookRedirect(string $query = ''): void
     exit;
 }
 
+function uploadBookCover(mysqli $conn, ?int $bookId = null): ?string
+{
+    if (!isset($_FILES['anh_bia']) || ($_FILES['anh_bia']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    if ($_FILES['anh_bia']['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+
+    $file = $_FILES['anh_bia'];
+    if ($file['size'] > 5 * 1024 * 1024) {
+        return null;
+    }
+
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif'
+    ];
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file['tmp_name']);
+    if (!isset($allowed[$mime])) {
+        return null;
+    }
+
+    $extension = $allowed[$mime];
+    $uploadDir = __DIR__ . '/../images/covers';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    $prefix = $bookId ? 'sach-' . $bookId . '-' : 'sach-' . bin2hex(random_bytes(5));
+    $fileName = $prefix . '-' . time() . '.' . $extension;
+    if (!move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $fileName)) {
+        return null;
+    }
+
+    return '/tvs/images/covers/' . $fileName;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
         http_response_code(400);
@@ -39,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $genre = $genreRaw === '' ? null : filter_var($genreRaw, FILTER_VALIDATE_INT);
     $total = filter_var($_POST['tong_so_ban'] ?? null, FILTER_VALIDATE_INT);
     $available = $action === 'update' ? filter_var($_POST['so_ban_con'] ?? null, FILTER_VALIDATE_INT) : $total;
+    $content = trim((string)($_POST['noi_dung'] ?? ''));
     if (!in_array($action, ['create', 'update'], true) || ($action === 'update' && (!$id || $id < 1)) || $name === '' || mb_strlen($name) > 255 || $author === '' || mb_strlen($author) > 100 || !$total || $total < 1 || $available === false || $available < 0 || $available > $total || ($yearRaw !== '' && ($year === false || $year < 1901 || $year > (int)date('Y') + 1)) || ($genreRaw !== '' && (!$genre || $genre < 1))) {
         bookRedirect('error=invalid');
     }
@@ -50,13 +93,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($genreCheck->num_rows === 0) bookRedirect('error=invalid');
     }
     if ($action === 'create') {
-        $stmt = $conn->prepare('INSERT INTO sach (ten_sach,tac_gia,nam_xuat_ban,ma_the_loai,tong_so_ban,so_ban_con) VALUES (?,?,?,?,?,?)');
-        $stmt->bind_param('ssiiii', $name, $author, $year, $genre, $total, $available);
+        $cover = uploadBookCover($conn);
+        $stmt = $conn->prepare('INSERT INTO sach (ten_sach,tac_gia,nam_xuat_ban,ma_the_loai,tong_so_ban,so_ban_con,anh_bia,noi_dung) VALUES (?,?,?,?,?,?,?,?)');
+        $stmt->bind_param('ssiiiiss', $name, $author, $year, $genre, $total, $available, $cover, $content);
         $stmt->execute();
         bookRedirect('success=created');
     }
-    $stmt = $conn->prepare('UPDATE sach SET ten_sach=?,tac_gia=?,nam_xuat_ban=?,ma_the_loai=?,tong_so_ban=?,so_ban_con=? WHERE ma_sach=?');
-    $stmt->bind_param('ssiiiii', $name, $author, $year, $genre, $total, $available, $id);
+    $cover = uploadBookCover($conn, $id);
+    if ($cover !== null) {
+        $stmt = $conn->prepare('UPDATE sach SET ten_sach=?,tac_gia=?,nam_xuat_ban=?,ma_the_loai=?,tong_so_ban=?,so_ban_con=?,anh_bia=?,noi_dung=? WHERE ma_sach=?');
+        $stmt->bind_param('ssiiiissi', $name, $author, $year, $genre, $total, $available, $cover, $content, $id);
+    } else {
+        $stmt = $conn->prepare('UPDATE sach SET ten_sach=?,tac_gia=?,nam_xuat_ban=?,ma_the_loai=?,tong_so_ban=?,so_ban_con=?,noi_dung=? WHERE ma_sach=?');
+        $stmt->bind_param('ssiiiisi', $name, $author, $year, $genre, $total, $available, $content, $id);
+    }
     $stmt->execute();
     bookRedirect('success=updated');
 }
@@ -64,13 +114,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $editId = filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT);
 $editing = null;
 if ($editId) {
-    $stmt = $conn->prepare('SELECT ma_sach,ten_sach,tac_gia,nam_xuat_ban,ma_the_loai,tong_so_ban,so_ban_con FROM sach WHERE ma_sach=?');
+    $stmt = $conn->prepare('SELECT ma_sach,ten_sach,tac_gia,nam_xuat_ban,ma_the_loai,tong_so_ban,so_ban_con,anh_bia,noi_dung FROM sach WHERE ma_sach=?');
     $stmt->bind_param('i', $editId);
     $stmt->execute();
     $editing = $stmt->get_result()->fetch_assoc();
 }
 $genres = $conn->query('SELECT ma_the_loai,ten_the_loai FROM the_loai ORDER BY ten_the_loai');
-$books = $conn->query('SELECT s.ma_sach,s.ten_sach,s.tac_gia,s.nam_xuat_ban,s.tong_so_ban,s.so_ban_con,t.ten_the_loai FROM sach s LEFT JOIN the_loai t ON t.ma_the_loai=s.ma_the_loai ORDER BY s.ma_sach DESC');
+$books = $conn->query('SELECT s.ma_sach,s.ten_sach,s.tac_gia,s.nam_xuat_ban,s.tong_so_ban,s.so_ban_con,s.anh_bia,t.ten_the_loai FROM sach s LEFT JOIN the_loai t ON t.ma_the_loai=s.ma_the_loai ORDER BY s.ma_sach DESC');
 $csrf = csrf_token();
 function h($value): string
 {
@@ -102,7 +152,7 @@ function h($value): string
             </div>
             <?php if (isset($_GET['success'])): ?><p class="books-notice success" role="status"><?= ['created' => 'Đã thêm sách.', 'updated' => 'Đã lưu thay đổi.', 'deleted' => 'Đã xóa sách.'][$_GET['success']] ?? 'Đã hoàn tất.' ?></p><?php endif; ?>
             <?php if (isset($_GET['error'])): ?><p class="books-notice error" role="alert"><?= $_GET['error'] === 'book_in_use' ? 'Không thể xóa sách đang được mượn.' : 'Thông tin chưa hợp lệ hoặc thể loại không tồn tại.' ?></p><?php endif; ?>
-            <form class="book-edit-form" method="post" action="/tvs/thuthu/sach.php">
+            <form class="book-edit-form" method="post" action="/tvs/thuthu/sach.php" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
                 <?php if ($editing): ?><input type="hidden" name="id" value="<?= (int)$editing['ma_sach'] ?>"><?php endif; ?>
                 <h2><?= $editing ? 'Sửa thông tin sách' : 'Thêm sách mới' ?></h2>
@@ -115,6 +165,8 @@ function h($value): string
                         </select></label>
                     <label>Tổng số bản<input type="number" name="tong_so_ban" min="1" required value="<?= (int)($editing['tong_so_ban'] ?? 1) ?>"></label>
                     <?php if ($editing): ?><label>Số bản còn<input type="number" name="so_ban_con" min="0" max="<?= (int)$editing['tong_so_ban'] ?>" required value="<?= (int)$editing['so_ban_con'] ?>"></label><?php endif; ?>
+                    <label>Ảnh bìa<input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+                    <label class="book-content-field">Nội dung sách<textarea name="noi_dung" rows="12" placeholder="Nhập toàn bộ nội dung sách hoặc nội dung đọc thử..."><?= h($editing['noi_dung'] ?? '') ?></textarea></label>
                 </div>
                 <div class="book-form-actions"><button class="book-primary" type="submit"><?= $editing ? 'Lưu thay đổi' : 'Thêm sách' ?></button><?php if ($editing): ?><a class="book-secondary" href="/tvs/thuthu/sach.php">Hủy sửa</a><?php endif; ?></div>
             </form>
@@ -126,6 +178,7 @@ function h($value): string
                     <thead>
                         <tr>
                             <th>Mã</th>
+                            <th>Ảnh bìa</th>
                             <th>Tên sách</th>
                             <th>Tác giả</th>
                             <th>Năm</th>
@@ -137,6 +190,7 @@ function h($value): string
                     <tbody>
                         <?php while ($book = $books->fetch_assoc()): ?><tr>
                                 <td><?= (int)$book['ma_sach'] ?></td>
+                                <td><?php $coverUrl = trim((string)($book['anh_bia'] ?? '')); if ($coverUrl !== ''): ?><img src="<?= h($coverUrl) ?>" alt="" class="book-cover-thumb"><?php else: ?><span class="book-cover-empty">Không có</span><?php endif; ?></td>
                                 <td><?= h($book['ten_sach']) ?></td>
                                 <td><?= h($book['tac_gia']) ?></td>
                                 <td><?= $book['nam_xuat_ban'] ? (int)$book['nam_xuat_ban'] : '—' ?></td>

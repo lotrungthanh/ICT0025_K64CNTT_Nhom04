@@ -6,6 +6,7 @@ require_admin();
 require_once __DIR__ . '/../../db_connect.php';
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    require_post_csrf();
     $ten = trim((string)($_POST['ten_the_loai'] ?? ''));
     if ($ten === '' || mb_strlen($ten) > 100) {
         $error = 'Tên thể loại không hợp lệ.';
@@ -37,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         </div>
         <div class="card-body">
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="mb-3">
                     <label class="form-label fw-bold">Tên thể loại</label>
                     <input type="text" name="ten_the_loai" class="form-control" placeholder="Ví dụ: Công nghệ thông tin" required>

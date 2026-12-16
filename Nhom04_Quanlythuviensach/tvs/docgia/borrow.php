@@ -7,16 +7,7 @@ class BorrowRequestException extends RuntimeException
 {
 }
 
-$isAjax = isset($_SERVER['HTTP_ACCEPT'])
-    && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false;
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    if ($isAjax) {
-        http_response_code(405);
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['success' => false, 'message' => 'Phương thức gửi không hợp lệ.'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
     header('Location: index.php');
     exit;
 }
@@ -143,15 +134,6 @@ if (!is_string($postedToken) || empty($_SESSION['csrf_token']) || !hash_equals($
         $conn->commit();
         $transactionStarted = false;
         $_SESSION['borrow_receipt_id'] = $requestId;
-        if ($isAjax) {
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode([
-                'success' => true,
-                'message' => 'Đã gửi yêu cầu mượn sách thành công.',
-                'request_id' => $requestId
-            ], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
         header('Location: requests.php');
         exit;
     } catch (BorrowRequestException $e) {
@@ -166,19 +148,6 @@ if (!is_string($postedToken) || empty($_SESSION['csrf_token']) || !hash_equals($
         error_log('[borrow] Không thể tạo yêu cầu mượn: ' . $e->getMessage());
         $message = 'Không thể gửi yêu cầu mượn lúc này. Vui lòng thử lại sau.';
     }
-}
-
-if ($isAjax) {
-    http_response_code(
-        !is_string($postedToken)
-        || empty($_SESSION['csrf_token'])
-        || !hash_equals($_SESSION['csrf_token'], $postedToken)
-            ? 403
-            : 422
-    );
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['success' => false, 'message' => $message], JSON_UNESCAPED_UNICODE);
-    exit;
 }
 
 $_SESSION['borrow_message'] = ['text' => $message, 'type' => $messageType];

@@ -27,6 +27,7 @@ if (!$book) { header("Location: books.php"); exit; }
         <?php include "partials/navbar.php"; ?>
         <h2 class="mt-3">Sửa thông tin sách</h2>
         <form action="update.php" method="post">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="id" value="<?php echo (int)$book["ma_sach"]; ?>">
             <div class="mb-3 mt-3">
                 <label for="ten_sach" class="form-label">Tên sách <span class="text-danger">*</span></label>

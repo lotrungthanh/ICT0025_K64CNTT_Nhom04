@@ -21,7 +21,12 @@
                 <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/yeu_cau_tra/index.php">Duyệt yêu cầu trả</a></li>
                 <?php endif; ?>
                 <li class="nav-item"><span class="nav-link"><?= htmlspecialchars($_SESSION['user']['ho_ten'] ?: $_SESSION['user']['ten_dang_nhap'], ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($_SESSION['user']['vai_tro'], ENT_QUOTES, 'UTF-8') ?>)</span></li>
-                <li class="nav-item"><a class="nav-link" href="/tvs/logout.php">Đăng xuất</a></li>
+                <li class="nav-item">
+                    <form method="post" action="/tvs/logout.php" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" class="nav-link border-0 bg-transparent">Đăng xuất</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

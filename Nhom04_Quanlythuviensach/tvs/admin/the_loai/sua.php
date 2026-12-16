@@ -4,9 +4,14 @@ require_admin();
 ?>
 <?php
 require_once __DIR__ . '/../../db_connect.php';
-$id = (int)$_GET['id'];
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if (!$id || $id < 1) {
+    header('Location: index.php');
+    exit;
+}
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    require_post_csrf();
     $ten = trim((string)($_POST['ten_the_loai'] ?? ''));
     if ($ten === '' || mb_strlen($ten) > 100) {
         $error = 'Tên thể loại không hợp lệ.';
@@ -42,6 +47,8 @@ $row = $stmt->get_result()->fetch_assoc();
         </div>
         <div class="card-body">
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="id" value="<?= (int)$id ?>">
                 <div class="mb-3">
                     <label class="form-label fw-bold">Tên thể loại</label>
                     <input type="text" name="ten_the_loai" class="form-control" value="<?= htmlspecialchars($row['ten_the_loai'], ENT_QUOTES, 'UTF-8') ?>" required>

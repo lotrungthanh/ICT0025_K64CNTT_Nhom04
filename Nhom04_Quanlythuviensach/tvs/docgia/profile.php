@@ -75,7 +75,7 @@ try {
             [
                 'ma_phieu_muon' => null,
                 'ma_sach' => null,
-                'ten_sach' => 'Những Tấm Lòng Cao Cả',
+                'ten_sach' => 'Dấu Ấn Ngân Hà',
                 'ngay_muon' => $today->modify('-7 days')->format('Y-m-d'),
                 'han_tra' => $today->modify('+7 days')->format('Y-m-d'),
                 'days_overdue' => 0,
@@ -83,7 +83,7 @@ try {
             [
                 'ma_phieu_muon' => null,
                 'ma_sach' => null,
-                'ten_sach' => 'Đắc Nhân Tâm',
+                'ten_sach' => 'Thành Phố Bạc',
                 'ngay_muon' => $today->modify('-18 days')->format('Y-m-d'),
                 'han_tra' => $today->modify('-3 days')->format('Y-m-d'),
                 'days_overdue' => 3,

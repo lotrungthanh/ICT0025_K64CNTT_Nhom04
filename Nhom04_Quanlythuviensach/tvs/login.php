@@ -18,10 +18,15 @@ if (($_GET['registered'] ?? '') === '1') {
     }
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $error = 'Phiên đăng nhập đã hết hạn. Vui lòng tải lại trang và thử lại.';
+    }
     $username = trim($_POST['ten_dang_nhap'] ?? '');
     $password = (string)($_POST['mat_khau'] ?? '');
 
-    if ($username === '' || $password === '') {
+    if ($error !== '') {
+        // Giữ thông báo CSRF và không xử lý thông tin đăng nhập.
+    } elseif ($username === '' || $password === '') {
         $error = 'Vui lòng nhập tên đăng nhập và mật khẩu.';
     } else {
         $stmt = $conn->prepare('SELECT ma_nguoi_dung, ten_dang_nhap, mat_khau_ma_hoa, ho_ten, vai_tro, trang_thai FROM nguoi_dung WHERE ten_dang_nhap = ? LIMIT 1');
@@ -29,21 +34,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute();
         $user = $stmt->get_result()->fetch_assoc();
         $stored = (string)($user['mat_khau_ma_hoa'] ?? '');
-        $passwordOk = $user && (password_verify($password, $stored) || hash_equals($stored, $password));
+        $passwordOk = $user && (password_verify($password, $stored));
 
         if (!$user || !$passwordOk || (int)$user['trang_thai'] !== 1) {
             $error = 'Thông tin đăng nhập không đúng hoặc tài khoản đã bị khóa.';
         } elseif (!in_array($user['vai_tro'], ['quan_tri', 'thu_thu', 'doc_gia'], true)) {
             $error = 'Tài khoản chưa được gán vai trò hợp lệ.';
         } else {
-            // Tự nâng cấp mật khẩu dạng chữ cũ sang password_hash sau lần đăng nhập đầu tiên.
-            if (!password_get_info($stored)['algo']) {
-                $hash = password_hash($password, PASSWORD_DEFAULT);
-                $update = $conn->prepare('UPDATE nguoi_dung SET mat_khau_ma_hoa = ? WHERE ma_nguoi_dung = ?');
-                $update->bind_param('si', $hash, $user['ma_nguoi_dung']);
-                $update->execute();
-            }
             session_regenerate_id(true);
+            unset($_SESSION['csrf_token']);
             $_SESSION['user'] = [
                 'ma_nguoi_dung' => (int)$user['ma_nguoi_dung'],
                 'ten_dang_nhap' => $user['ten_dang_nhap'],
@@ -89,6 +88,7 @@ if (!is_string($next) || !str_starts_with($next, '/tvs/') || str_starts_with($ne
     <?php endif; ?>
 
     <form method="post" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="next" value="<?= htmlspecialchars($next, ENT_QUOTES, 'UTF-8') ?>">
 
         <label for="ten_dang_nhap">Tên đăng nhập</label>

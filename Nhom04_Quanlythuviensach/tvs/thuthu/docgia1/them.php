@@ -11,6 +11,7 @@ $nextId = ($stmtMax->fetch()['max_id'] ?? 0) + 1;
 $suggestedCode = 'TV2026' . str_pad($nextId, 3, '0', STR_PAD_LEFT);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_post_csrf();
     $ma_the = trim($_POST['ma_the'] ?? '');
     $ho_ten = trim($_POST['ho_ten'] ?? '');
     $so_dien_thoai = trim($_POST['so_dien_thoai'] ?? '');
@@ -18,8 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ngay_het_han = $_POST['ngay_het_han'] ?? '';
     $trang_thai = $_POST['trang_thai'] ?? 'hoat_dong';
 
-    if (empty($ma_the) || empty($ho_ten) || empty($ngay_het_han)) {
-        $error = 'Vui lòng nhập đầy đủ Mã thẻ, Họ tên và Ngày hết hạn.';
+    $validDate = DateTimeImmutable::createFromFormat('!Y-m-d', $ngay_het_han);
+    if ($ma_the === '' || $ho_ten === '' || strlen($ma_the) > 20 || strlen($ho_ten) > 100 || $ngay_het_han === '' || !$validDate || $validDate->format('Y-m-d') !== $ngay_het_han || !in_array($trang_thai, ['hoat_dong', 'bi_khoa'], true)) {
+        $error = 'Vui lòng kiểm tra mã thẻ, họ tên, ngày hết hạn và trạng thái.';
     } else {
         try {
             $sql = "INSERT INTO doc_gia (ma_the, ho_ten, so_dien_thoai, dia_chi, ngay_het_han, trang_thai) 
@@ -39,7 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($e->getCode() == 23000) {
                 $error = "Mã thẻ '$ma_the' đã tồn tại trong hệ thống!";
             } else {
-                $error = "Lỗi hệ thống: " . $e->getMessage();
+                error_log('[reader create] ' . $e->getMessage());
+                $error = 'Không thể lưu độc giả lúc này. Vui lòng thử lại.';
             }
         }
     }
@@ -66,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="mb-3">
                     <label class="form-label">Mã thẻ <span class="text-danger">*</span></label>
                     <input type="text" name="ma_the" class="form-control" required maxlength="20"
