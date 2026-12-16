@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrf = (string)($_POST['csrf_token'] ?? '');
 
     if (!hash_equals($_SESSION['csrf_register'], $csrf)) {
-        $error = 'Phiên đăng ký hết hạn. Vui lòng tải lại trang và thử lại.';
+        $error = 'Phiên đăng ký hết hạn';
     } elseif (!preg_match('/^[A-Za-z0-9_]{4,30}$/', $username)) {
         $error = 'Tên đăng nhập phải dài 4–30 ký tự, chỉ gồm chữ không dấu, số và dấu gạch dưới.';
     } elseif ($fullName === '' || !preg_match('/^.{1,100}$/us', $fullName)) {
