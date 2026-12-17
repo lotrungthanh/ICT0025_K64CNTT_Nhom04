@@ -139,8 +139,10 @@ function h($value): string
 <body class="librarian-home">
     <main class="librarian-shell librarian-books-page">
         <header class="librarian-topbar">
-            <a class="librarian-brand" href="/tvs/thuthu/index.php"><span class="brand-mark">TVS</span><span>THƯ VIỆN</span></a>
-            <div class="librarian-account"><a class="librarian-logout" href="/tvs/thuthu/index.php">Trang thủ thư</a><a class="librarian-logout" href="/tvs/logout.php">Đăng xuất</a></div>
+            <a class="librarian-brand" href="/tvs/thuthu/index.php"><span class="brand-mark">TVS</span><span>THƯ
+                    VIỆN</span></a>
+            <div class="librarian-account"><a class="librarian-logout" href="/tvs/thuthu/index.php">Trang thủ thư</a><a
+                    class="librarian-logout" href="/tvs/logout.php">Đăng xuất</a></div>
         </header>
         <section class="books-panel">
             <div class="books-heading">
@@ -148,27 +150,47 @@ function h($value): string
                     <p class="section-kicker">KHO SÁCH TVS</p>
                     <h1>Quản lý sách</h1>
                     <p>Thêm sách mới, cập nhật thông tin và theo dõi số lượng trong thư viện.</p>
-                </div><a class="books-back" href="/tvs/thuthu/index.php">← Bảng điều khiển</a>
+                </div><a class="books-back" href="/tvs/thuthu/index.php">Quay lại </a>
             </div>
-            <?php if (isset($_GET['success'])): ?><p class="books-notice success" role="status"><?= ['created' => 'Đã thêm sách.', 'updated' => 'Đã lưu thay đổi.', 'deleted' => 'Đã xóa sách.'][$_GET['success']] ?? 'Đã hoàn tất.' ?></p><?php endif; ?>
-            <?php if (isset($_GET['error'])): ?><p class="books-notice error" role="alert"><?= $_GET['error'] === 'book_in_use' ? 'Không thể xóa sách đang được mượn.' : 'Thông tin chưa hợp lệ hoặc thể loại không tồn tại.' ?></p><?php endif; ?>
+            <?php if (isset($_GET['success'])): ?>
+                <p class="books-notice success" role="status">
+                <?= ['created' => 'Đã thêm sách.', 'updated' => 'Đã lưu thay đổi.', 'deleted' => 'Đã xóa sách.'][$_GET['success']] ?? 'Đã hoàn tất.' ?>
+            </p><?php endif; ?>
+            <?php if (isset($_GET['error'])): ?><p class="books-notice error" role="alert">
+                <?= $_GET['error'] === 'book_in_use' ? 'Không thể xóa sách đang được mượn.' : 'Thông tin chưa hợp lệ hoặc thể loại không tồn tại.' ?>
+            </p><?php endif; ?>
             <form class="book-edit-form" method="post" action="/tvs/thuthu/sach.php" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
-                <?php if ($editing): ?><input type="hidden" name="id" value="<?= (int)$editing['ma_sach'] ?>"><?php endif; ?>
+                <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action"
+                    value="<?= $editing ? 'update' : 'create' ?>">
+                <?php if ($editing): ?><input type="hidden" name="id"
+                    value="<?= (int)$editing['ma_sach'] ?>"><?php endif; ?>
                 <h2><?= $editing ? 'Sửa thông tin sách' : 'Thêm sách mới' ?></h2>
                 <div class="book-form-grid">
-                    <label>Tên sách<input name="ten_sach" maxlength="255" required value="<?= h($editing['ten_sach'] ?? '') ?>"></label>
-                    <label>Tác giả<input name="tac_gia" maxlength="100" required value="<?= h($editing['tac_gia'] ?? '') ?>"></label>
-                    <label>Năm xuất bản<input type="number" name="nam_xuat_ban" min="1901" max="<?= (int)date('Y') + 1 ?>" value="<?= h($editing['nam_xuat_ban'] ?? '') ?>"></label>
+                    <label>Tên sách<input name="ten_sach" maxlength="255" required
+                            value="<?= h($editing['ten_sach'] ?? '') ?>"></label>
+                    <label>Tác giả<input name="tac_gia" maxlength="100" required
+                            value="<?= h($editing['tac_gia'] ?? '') ?>"></label>
+                    <label>Năm xuất bản<input type="number" name="nam_xuat_ban" min="1901"
+                            max="<?= (int)date('Y') + 1 ?>" value="<?= h($editing['nam_xuat_ban'] ?? '') ?>"></label>
                     <label>Thể loại<select name="ma_the_loai">
-                            <option value="">Chưa phân loại</option><?php while ($genre = $genres->fetch_assoc()): ?><option value="<?= (int)$genre['ma_the_loai'] ?>" <?= isset($editing['ma_the_loai']) && (int)$editing['ma_the_loai'] === (int)$genre['ma_the_loai'] ? 'selected' : '' ?>><?= h($genre['ten_the_loai']) ?></option><?php endwhile; ?>
+                            <option value="">Chưa phân loại</option><?php while ($genre = $genres->fetch_assoc()): ?>
+                            <option value="<?= (int)$genre['ma_the_loai'] ?>"
+                                <?= isset($editing['ma_the_loai']) && (int)$editing['ma_the_loai'] === (int)$genre['ma_the_loai'] ? 'selected' : '' ?>>
+                                <?= h($genre['ten_the_loai']) ?></option><?php endwhile; ?>
                         </select></label>
-                    <label>Tổng số bản<input type="number" name="tong_so_ban" min="1" required value="<?= (int)($editing['tong_so_ban'] ?? 1) ?>"></label>
-                    <?php if ($editing): ?><label>Số bản còn<input type="number" name="so_ban_con" min="0" max="<?= (int)$editing['tong_so_ban'] ?>" required value="<?= (int)$editing['so_ban_con'] ?>"></label><?php endif; ?>
-                    <label>Ảnh bìa<input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif"></label>
-                    <label class="book-content-field">Nội dung sách<textarea name="noi_dung" rows="12" placeholder="Nhập toàn bộ nội dung sách hoặc nội dung đọc thử..."><?= h($editing['noi_dung'] ?? '') ?></textarea></label>
+                    <label>Tổng số bản<input type="number" name="tong_so_ban" min="1" required
+                            value="<?= (int)($editing['tong_so_ban'] ?? 1) ?>"></label>
+                    <?php if ($editing): ?><label>Số bản còn<input type="number" name="so_ban_con" min="0"
+                            max="<?= (int)$editing['tong_so_ban'] ?>" required
+                            value="<?= (int)$editing['so_ban_con'] ?>"></label><?php endif; ?>
+                    <label>
+                        Ảnh bìa
+                        <input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif">
+                    </label>
                 </div>
-                <div class="book-form-actions"><button class="book-primary" type="submit"><?= $editing ? 'Lưu thay đổi' : 'Thêm sách' ?></button><?php if ($editing): ?><a class="book-secondary" href="/tvs/thuthu/sach.php">Hủy sửa</a><?php endif; ?></div>
+                <div class="book-form-actions"><button class="book-primary"
+                        type="submit"><?= $editing ? 'Lưu thay đổi' : 'Thêm sách' ?></button><?php if ($editing): ?><a
+                        class="book-secondary" href="/tvs/thuthu/sach.php">Hủy sửa</a><?php endif; ?></div>
             </form>
             <div class="book-list-heading">
                 <h2>Danh sách sách</h2><span><?= $books->num_rows ?> đầu sách</span>
@@ -189,17 +211,24 @@ function h($value): string
                     </thead>
                     <tbody>
                         <?php while ($book = $books->fetch_assoc()): ?><tr>
-                                <td><?= (int)$book['ma_sach'] ?></td>
-                                <td><?php $coverUrl = trim((string)($book['anh_bia'] ?? '')); if ($coverUrl !== ''): ?><img src="<?= h($coverUrl) ?>" alt="" class="book-cover-thumb"><?php else: ?><span class="book-cover-empty">Không có</span><?php endif; ?></td>
-                                <td><?= h($book['ten_sach']) ?></td>
-                                <td><?= h($book['tac_gia']) ?></td>
-                                <td><?= $book['nam_xuat_ban'] ? (int)$book['nam_xuat_ban'] : '—' ?></td>
-                                <td><?= h($book['ten_the_loai'] ?? 'Chưa phân loại') ?></td>
-                                <td><?= (int)$book['so_ban_con'] ?> / <?= (int)$book['tong_so_ban'] ?></td>
-                                <td class="book-row-actions"><a href="/tvs/thuthu/sach.php?edit=<?= (int)$book['ma_sach'] ?>">Sửa</a>
-                                    <form method="post" action="/tvs/thuthu/sach.php" onsubmit="return confirm('Bạn có chắc muốn xóa sách này?')"><input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$book['ma_sach'] ?>"><button type="submit">Xóa</button></form>
-                                </td>
-                            </tr><?php endwhile; ?>
+                            <td><?= (int)$book['ma_sach'] ?></td>
+                            <td><?php $coverUrl = trim((string)($book['anh_bia'] ?? '')); if ($coverUrl !== ''): ?><img
+                                    src="<?= h($coverUrl) ?>" alt="" class="book-cover-thumb"><?php else: ?><span
+                                    class="book-cover-empty">Không có</span><?php endif; ?></td>
+                            <td><?= h($book['ten_sach']) ?></td>
+                            <td><?= h($book['tac_gia']) ?></td>
+                            <td><?= $book['nam_xuat_ban'] ? (int)$book['nam_xuat_ban'] : '—' ?></td>
+                            <td><?= h($book['ten_the_loai'] ?? 'Chưa phân loại') ?></td>
+                            <td><?= (int)$book['so_ban_con'] ?> / <?= (int)$book['tong_so_ban'] ?></td>
+                            <td class="book-row-actions"><a
+                                    href="/tvs/thuthu/sach.php?edit=<?= (int)$book['ma_sach'] ?>">Sửa</a>
+                                <form method="post" action="/tvs/thuthu/sach.php"
+                                    onsubmit="return confirm('Bạn có chắc muốn xóa sách này?')"><input type="hidden"
+                                        name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action"
+                                        value="delete"><input type="hidden" name="id"
+                                        value="<?= (int)$book['ma_sach'] ?>"><button type="submit">Xóa</button></form>
+                            </td>
+                        </tr><?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
