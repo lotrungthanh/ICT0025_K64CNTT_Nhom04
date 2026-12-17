@@ -95,13 +95,8 @@ function require_thuthu_access(): void
 function deny_forbidden_access(): void
 {
     http_response_code(403);
-    echo '
-    <!doctype html>
-    <html lang="vi">
-    <meta charset="utf-8">
-    <title>Không có quyền</title>'
-        . '<div class="access-denied-message">
-        <h1>Không có quyền truy cập</h1>'
+    echo '<!doctype html><html lang="vi"><meta charset="utf-8"><title>Không có quyền</title>'
+        . '<div class="access-denied-message"><h1>Không có quyền truy cập</h1>'
         . '<p>Tài khoản hiện tại không được phép truy cập chức năng này.</p>'
         . '<a href="/tvs/index.php">Quay về trang chủ</a></div></html>';
     exit;

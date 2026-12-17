@@ -133,7 +133,8 @@ function h($value): string
 <head>
     <?php include __DIR__ . '/../partials/head.php'; ?>
     <title>Quản lý sách | TVS</title>
-    <link rel="stylesheet" href="/tvs/assests/css/pages/thuthu-index.css?v=<?= filemtime(__DIR__ . '/../assests/css/pages/thuthu-index.css') ?>">
+    <link rel="stylesheet"
+        href="/tvs/assests/css/pages/thuthu-index.css?v=<?= filemtime(__DIR__ . '/../assests/css/pages/thuthu-index.css') ?>">
 </head>
 
 <body class="librarian-home">
@@ -150,10 +151,10 @@ function h($value): string
                     <p class="section-kicker">KHO SÁCH TVS</p>
                     <h1>Quản lý sách</h1>
                     <p>Thêm sách mới, cập nhật thông tin và theo dõi số lượng trong thư viện.</p>
-                </div><a class="books-back" href="/tvs/thuthu/index.php">Quay lại </a>
+                </div><a class="books-back" href="/tvs/thuthu/index.php">BACKSPACE</a>
+               
             </div>
-            <?php if (isset($_GET['success'])): ?>
-                <p class="books-notice success" role="status">
+            <?php if (isset($_GET['success'])): ?><p class="books-notice success" role="status">
                 <?= ['created' => 'Đã thêm sách.', 'updated' => 'Đã lưu thay đổi.', 'deleted' => 'Đã xóa sách.'][$_GET['success']] ?? 'Đã hoàn tất.' ?>
             </p><?php endif; ?>
             <?php if (isset($_GET['error'])): ?><p class="books-notice error" role="alert">
@@ -183,10 +184,8 @@ function h($value): string
                     <?php if ($editing): ?><label>Số bản còn<input type="number" name="so_ban_con" min="0"
                             max="<?= (int)$editing['tong_so_ban'] ?>" required
                             value="<?= (int)$editing['so_ban_con'] ?>"></label><?php endif; ?>
-                    <label>
-                        Ảnh bìa
-                        <input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif">
-                    </label>
+                    <label>Ảnh bìa<input type="file" name="anh_bia"
+                            accept="image/jpeg,image/png,image/webp,image/gif"></label>
                 </div>
                 <div class="book-form-actions"><button class="book-primary"
                         type="submit"><?= $editing ? 'Lưu thay đổi' : 'Thêm sách' ?></button><?php if ($editing): ?><a
