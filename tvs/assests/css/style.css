@@ -1,0 +1,80 @@
+.nav-link {
+    color: #5f0d0d !important;              /* trắng mặc định */
+    transition: color 0.2s;
+}
+.nav-link:hover,
+.nav-link:focus {
+    color: #ff0051 !important;           /* đỏ khi hover hoặc focus */
+    text-decoration: none;
+}
+/* Giao diện trang danh sách sách */
+body {
+    min-height: 100vh;
+    background: #f4f7fb;
+    color: #263238;
+}
+
+body > .container {
+    max-width: 1140px;
+    padding-top: 24px;
+}
+
+.navbar {
+    border-radius: 12px;
+    padding: 10px 16px;
+    box-shadow: 0 5px 18px rgba(25, 85, 65, 0.14);
+}
+
+body > .container > .d-flex {
+    padding: 20px 22px;
+    margin-top: 24px !important;
+    background: #fff;
+    border: 1px solid #e7edf2;
+    border-radius: 12px;
+}
+
+body > .container > .d-flex h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.table-responsive {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e2e8ee;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(31, 56, 75, 0.06);
+}
+
+.table { margin-bottom: 0; }
+.table thead th { padding: 14px 12px; white-space: nowrap; }
+.table tbody td { padding: 12px; }
+.table-hover tbody tr:hover { background: #f2f8ff; }
+
+@media (max-width: 576px) {
+    body > .container { padding: 12px; }
+    body > .container > .d-flex { align-items: flex-start !important; gap: 12px; padding: 16px; }
+    body > .container > .d-flex h2 { font-size: 1.25rem; }
+}
+.navbar-custom {
+    background-color: #34495e;
+}
+/* Tạo khung chữ nhật cho từng mục trên thanh điều hướng */
+.navbar .navbar-nav {
+    gap: 8px;
+}
+
+.navbar .navbar-nav .nav-link {
+    padding: 8px 16px;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 4px;
+    text-align: center;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.navbar .navbar-nav .nav-link:hover,
+.navbar .navbar-nav .nav-link:focus {
+    color: #198754 !important;
+    background-color: #fff;
+}
