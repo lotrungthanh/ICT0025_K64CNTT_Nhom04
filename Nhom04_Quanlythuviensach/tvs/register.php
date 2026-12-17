@@ -89,9 +89,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $conn->commit();
                 $transactionStarted = false;
+                session_regenerate_id(true);
+                unset($_SESSION['csrf_register'], $_SESSION['csrf_token']);
+                $_SESSION['user'] = [
+                    'ma_nguoi_dung' => $accountId,
+                    'ten_dang_nhap' => $username,
+                    'ho_ten' => $fullName,
+                    'vai_tro' => $role,
+                ];
                 $_SESSION['registered_card'] = $cardCode;
-                unset($_SESSION['csrf_register']);
-                header('Location: /tvs/login.php?registered=1');
+                header('Location: /tvs/docgia/index.php?registered=1');
                 exit;
             } catch (Throwable $e) {
                 if ($transactionStarted) {
