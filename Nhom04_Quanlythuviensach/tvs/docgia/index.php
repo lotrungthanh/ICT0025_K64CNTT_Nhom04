@@ -56,25 +56,25 @@ if ($keyword !== '') {
 
 $sampleTitles = [
     'Những tấm lòng cao cả ',
-    'Thành Phố Bạc',
-    'Nhật Ký Thiên Hà',
-    'Kim Loại Thức Tỉnh',
-    'Cổng Kỷ Nguyên',
-    'Đồng Hồ Tơ Sợi'
+    'Đắc nhân tâm',
+    'Dế Mèn Phiêu Lưu Ký',
+    'Lạc khỏi ngân hà',
+    'Nhà giả và thời đại',
+    'Harry Potter',
      ];
 
 $coverMap = [
     'Những tấm lòng cao cả ' => '/tvs/images/covers/1.jpg',
-    'Thành Phố Bạc' => '/tvs/images/covers/121.png',
-    'Nhật Ký Thiên Hà' => '/tvs/images/covers/3232.png',
-    'Kim Loại Thức Tỉnh' => '/tvs/images/covers/23.png',
-    'Cổng Kỷ Nguyên' => '/tvs/images/covers/cong-ky-nguyen.svg',
-    'Đồng Hồ Tơ Sợi' => '/tvs/images/covers/dong-ho-to-soi.svg'
+    'Đắc nhân tâm' => '/tvs/images/covers/2.jpg',
+    'Dế Mèn Phiêu Lưu Ký' => '/tvs/images/covers/3.jpg',
+    'Lạc khỏi ngân hà' => '/tvs/images/covers/4.jpg',
+    'Nhà giả và thời đại' => '/tvs/images/covers/7.jpg',
+    'Harry Potter ' => '/tvs/images/covers/4.jpg',
 ];
 
 function readerCover(string $title, array $coverMap): string
 {
-    return $coverMap[$title] ?? '/tvs/images/covers/default-future.svg';
+    return $coverMap[$title] ?? '/tvs/images/covers/8.jpg';
 }
 ?>
 <!DOCTYPE html>

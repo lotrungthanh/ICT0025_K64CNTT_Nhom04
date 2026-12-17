@@ -5,10 +5,10 @@ require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/../partials/book_helpers.php';
 ensureBookGenreColumn($conn);
 
-$QuanTri = ($_SESSION['user']['vai_tro'] ?? '') === 'quan_tri';
+$laQuanTri = ($_SESSION['user']['vai_tro'] ?? '') === 'quan_tri';
 $tieuDe = trim((string)($_GET['title'] ?? 'Tác phẩm mẫu'));
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $QuanTri) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $laQuanTri) {
     if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
         http_response_code(400);
         exit('Yêu cầu không hợp lệ. Hãy tải lại trang và thử lại.');
@@ -163,73 +163,51 @@ if ($noiDungQuanTri === '' && !empty($sach['chapters'])) {
         return trim($chuong[0] . '\n' . $chuong[1] . '\n' . $chuong[2]);
     }, $sach['chapters']));
 }
-$maCSRFQuanTri = $QuanTri ? csrf_token() : '';
+$maCSRFQuanTri = $laQuanTri ? csrf_token() : '';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <?php include "partials/head.php"; ?>
     <title><?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?> | Đọc thử</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet"
-        href="/tvs/assests/css/pages/docgia-index.css?v=<?= filemtime(__DIR__ . '/../assests/css/pages/docgia-index.css') ?>">
+    <link rel="stylesheet" href="/tvs/assests/css/pages/docgia-index.css?v=<?= filemtime(__DIR__ . '/../assests/css/pages/docgia-index.css') ?>">
 </head>
-
 <body class="reader-reader-shell">
     <?php include "partials/navbar.php"; ?>
-    <main class="reader-reader<?= $QuanTri ? ' reader-reader-admin' : '' ?>">
-        <?php if ($QuanTri): ?>
-        <?php if (isset($_GET['edit_error'])): ?>
-        <div class="reader-admin-edit-notice">Thông tin chỉnh sửa chưa hợp lệ. Vui lòng kiểm tra lại.</div>
-        <?php elseif (isset($_GET['saved'])): ?>
-        <div class="reader-admin-edit-success">Đã lưu thay đổi sách thành công.</div>
-        <?php endif; ?>
-        <form class="reader-admin-editor" method="post" action="read.php?title=<?= rawurlencode($tieuDe) ?>"
-            enctype="multipart/form-data">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($maCSRFQuanTri, ENT_QUOTES, 'UTF-8') ?>">
-            <input type="hidden" name="old_title" value="<?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>">
-            <div class="reader-admin-editor-heading">
-                <div class="reader-admin-heading-copy">
-                    <span class="reader-admin-badge">QUẢN TRỊ</span>
-                    <strong>Chỉnh sửa thông tin sách</strong>
-                    <small>Cập nhật nội dung và xem trước ngay bên dưới.</small>
+    <main class="reader-reader<?= $laQuanTri ? ' reader-reader-admin' : '' ?>">
+        <?php if ($laQuanTri): ?>
+            <?php if (isset($_GET['edit_error'])): ?>
+                <div class="reader-admin-edit-notice">Thông tin chỉnh sửa chưa hợp lệ. Vui lòng kiểm tra lại.</div>
+            <?php elseif (isset($_GET['saved'])): ?>
+                <div class="reader-admin-edit-success">Đã lưu thay đổi sách thành công.</div>
+            <?php endif; ?>
+            <form class="reader-admin-editor" method="post" action="read.php?title=<?= rawurlencode($tieuDe) ?>" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($maCSRFQuanTri, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="old_title" value="<?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>">
+                <div class="reader-admin-editor-heading">
+                    <div class="reader-admin-heading-copy">
+                        <span class="reader-admin-badge">QUẢN TRỊ</span>
+                        <strong>Chỉnh sửa thông tin sách</strong>
+                        <small>Cập nhật nội dung và xem trước ngay bên dưới.</small>
+                    </div>
+                    <div class="reader-admin-actions" aria-label="Thao tác với sách">
+                        <a class="reader-admin-back" href="/tvs/admin/index.php">← Trang quản trị</a>
+                        <button class="reader-admin-save" type="submit">Lưu thay đổi</button>
+                    </div>
                 </div>
-                <div class="reader-admin-actions" aria-label="Thao tác với sách">
-                    <a class="reader-admin-back" href="/tvs/admin/index.php">← Trang quản trị</a>
-                    <button class="reader-admin-save" type="submit">Lưu thay đổi</button>
+                <div class="reader-admin-fields">
+                    <label><span class="reader-admin-field-label">Tên sách</span><input type="text" name="ten_sach" maxlength="255" required value="<?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><span class="reader-admin-field-label">Tác giả</span><input type="text" name="tac_gia" maxlength="100" required value="<?= htmlspecialchars($sach['author'], ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><span class="reader-admin-field-label">Năm xuất bản</span><input type="number" name="nam_xuat_ban" min="1901" max="<?= (int)date('Y') + 1 ?>" value="<?= htmlspecialchars((string)($sachTrongCSDL['nam_xuat_ban'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"></label>
+                    <label><span class="reader-admin-field-label">Ảnh bìa mới</span><input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif"><small class="reader-admin-field-help">JPG, PNG, WEBP hoặc GIF · tối đa 5 MB</small></label>
+                    <label class="reader-admin-content"><span class="reader-admin-field-label">Nội dung sách</span><textarea name="noi_dung" rows="10"><?= htmlspecialchars($noiDungQuanTri, ENT_QUOTES, 'UTF-8') ?></textarea><small class="reader-admin-field-help">Nội dung này sẽ xuất hiện trong bản đọc thử của độc giả.</small></label>
                 </div>
-            </div>
-            <div class="reader-admin-fields">
-                <label>
-                    <span class="reader-admin-field-label">Tên sách</span>
-                    <input type="text" name="ten_sach" maxlength="255" required value="<?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>">
-                </label>
-                <label>
-                    <span class="reader-admin-field-label">Tác giả</span>
-                    <input type="text" name="tac_gia" maxlength="100" required value="<?= htmlspecialchars($sach['author'], ENT_QUOTES, 'UTF-8') ?>">
-                </label>
-                <label>
-                    <span class="reader-admin-field-label">Năm xuất bản</span>
-                    <input type="number" name="nam_xuat_ban" min="1901" max="<?= (int)date('Y') + 1 ?>" value="<?= htmlspecialchars((string)($sachTrongCSDL['nam_xuat_ban'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                </label>
-                <label>
-                    <span class="reader-admin-field-label">Ảnh bìa mới</span>
-                    <input type="file" name="anh_bia" accept="image/jpeg,image/png,image/webp,image/gif">
-                    <small class="reader-admin-field-help">JPG, PNG, WEBP hoặc GIF · tối đa 5 MB</small>
-                </label>
-                <label class="reader-admin-content">
-                    <span class="reader-admin-field-label">Nội dung sách</span>
-                    <textarea name="noi_dung" rows="10"><?= htmlspecialchars($noiDungQuanTri, ENT_QUOTES, 'UTF-8') ?></textarea>
-                    <small class="reader-admin-field-help">Nội dung này sẽ xuất hiện trong bản đọc thử của độc giả.</small>
-                </label>
-            </div>
-        </form>
+            </form>
         <?php endif; ?>
         <aside class="reader-reader-cover">
-            <?php if ($QuanTri): ?><p class="reader-admin-preview-label">BẢN XEM TRƯỚC</p><?php endif; ?>
-            <img src="<?= htmlspecialchars($sach['cover'], ENT_QUOTES, 'UTF-8') ?>"
-                alt="Bìa <?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>">
+            <?php if ($laQuanTri): ?><p class="reader-admin-preview-label">BẢN XEM TRƯỚC</p><?php endif; ?>
+            <img src="<?= htmlspecialchars($sach['cover'], ENT_QUOTES, 'UTF-8') ?>" alt="Bìa <?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>">
             <a class="reader-reader-cover-back" href="index.php">← Quay lại kho sách</a>
         </aside>
         <article class="reader-reader-page">
@@ -240,11 +218,11 @@ $maCSRFQuanTri = $QuanTri ? csrf_token() : '';
                 <div><?= htmlspecialchars($sach['author'], ENT_QUOTES, 'UTF-8') ?></div>
             </header>
             <?php foreach ($sach['chapters'] as $chuong): ?>
-            <section>
-                <span><?= htmlspecialchars($chuong[0], ENT_QUOTES, 'UTF-8') ?></span>
-                <h3><?= htmlspecialchars($chuong[1], ENT_QUOTES, 'UTF-8') ?></h3>
-                <p><?= nl2br(htmlspecialchars($chuong[2], ENT_QUOTES, 'UTF-8')) ?></p>
-            </section>
+                <section>
+                    <span><?= htmlspecialchars($chuong[0], ENT_QUOTES, 'UTF-8') ?></span>
+                    <h3><?= htmlspecialchars($chuong[1], ENT_QUOTES, 'UTF-8') ?></h3>
+                    <p><?= nl2br(htmlspecialchars($chuong[2], ENT_QUOTES, 'UTF-8')) ?></p>
+                </section>
             <?php endforeach; ?>
             <footer>
                 <span>TVS • Bản đọc thử của <?= htmlspecialchars($tieuDe, ENT_QUOTES, 'UTF-8') ?>
@@ -253,5 +231,4 @@ $maCSRFQuanTri = $QuanTri ? csrf_token() : '';
         </article>
     </main>
 </body>
-
 </html>

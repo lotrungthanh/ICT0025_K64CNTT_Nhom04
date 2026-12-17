@@ -48,32 +48,14 @@ if ($action === 'results') {
     $report = $_SESSION['csv_import_report'] ?? ['imported' => 0, 'errors' => []];
     unset($_SESSION['csv_import_report']);
     ?>
-<!doctype html>
-<html lang="vi">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kết quả nhập CSV</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-
-<body class="bg-light">
-    <main class="container py-4">
-        <h1 class="h3">Kết quả nhập danh sách sách</h1>
-        <div class="alert alert-info">Đã thêm <?= (int)$report['imported'] ?> sách thành công.</div>
-        <?php if (!$report['errors']): ?>
-            <p>Không phát hiện dòng lỗi.</p>
-            <?php else: ?>
-        <div class="alert alert-warning">Có <?= count($report['errors']) ?> dòng bị bỏ qua:</div>
-        <ul class="list-group mb-3"><?php foreach ($report['errors'] as $message): ?><li class="list-group-item">
-                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul>
-        <?php endif; ?><a class="btn btn-primary" href="books.php">Quay lại quản lý sách</a>
-    </main>
-</body>
-
-</html>
-<?php
+    <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kết quả nhập CSV</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+    <body class="bg-light"><main class="container py-4"><h1 class="h3">Kết quả nhập danh sách sách</h1>
+    <div class="alert alert-info">Đã thêm <?= (int)$report['imported'] ?> sách thành công.</div>
+    <?php if (!$report['errors']): ?><p>Không phát hiện dòng lỗi.</p><?php else: ?>
+    <div class="alert alert-warning">Có <?= count($report['errors']) ?> dòng bị bỏ qua:</div>
+    <ul class="list-group mb-3"><?php foreach ($report['errors'] as $message): ?><li class="list-group-item"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul>
+    <?php endif; ?><a class="btn btn-primary" href="books.php">Quay lại quản lý sách</a></main></body></html>
+    <?php
     exit;
 }
 

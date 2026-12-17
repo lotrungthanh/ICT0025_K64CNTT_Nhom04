@@ -46,8 +46,10 @@ $stmt = $conn->prepare(
 $stmt->bind_param('i', $accountId);
 $stmt->execute();
 $requests = $stmt->get_result();
-$statusLabels = [ 'cho_duyet' => ['warning text-dark', 'Đang chờ duyệt'], 'da_duyet' => ['success', 'Đã duyệt'],
- 'tu_choi' => ['danger', 'Đã từ chối'],
+$statusLabels = [
+    'cho_duyet' => ['warning text-dark', 'Đang chờ duyệt'],
+    'da_duyet' => ['success', 'Đã duyệt'],
+    'tu_choi' => ['danger', 'Đã từ chối'],
 ];
 ?>
 <!doctype html>
