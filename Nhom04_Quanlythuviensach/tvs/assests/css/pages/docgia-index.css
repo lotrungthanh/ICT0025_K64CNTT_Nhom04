@@ -142,7 +142,7 @@
 
 .reader-hero h1 {
     margin: 0;
-    font-family: Cinzel, Georgia, serif;
+    font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
     font-size: clamp(34px, 4vw, 50px);
     line-height: 0.96;
     letter-spacing: -0.04em;
@@ -237,7 +237,8 @@
 
 .reader-section-heading h2 {
     margin: 0;
-    font-family: Cinzel, Georgia, serif;
+   font-family: "Inter", Arial, sans-serif;
+letter-spacing: normal;
     font-size: 26px;
 }
 
@@ -335,7 +336,7 @@
 .reader-book-meta h3 {
     min-height: 50px;
     margin: 0;
-    font-family: Cinzel, Georgia, serif;
+font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
     font-size: 21px;
     line-height: 1.15;
 }
