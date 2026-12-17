@@ -12,7 +12,7 @@ try {
     // Tạo kết nối
     $conn = new mysqli($server, $user, $pwd, $db_name);
     // Thiết lập charset an toàn
-    $conn->set_charset('utf8mb4');
+   $conn->set_charset('utf8mb4');
     // Kết nối thành công
 } catch (mysqli_sql_exception $e) {
     // Ghi lại log nội bộ (không hiển thị ra client)

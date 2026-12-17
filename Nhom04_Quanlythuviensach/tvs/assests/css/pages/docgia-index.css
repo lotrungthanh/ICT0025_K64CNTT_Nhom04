@@ -19,7 +19,7 @@
         radial-gradient(circle at 82% 8%, rgba(134, 215, 255, 0.12), transparent 20rem),
         radial-gradient(circle at 12% 48%, rgba(155, 145, 255, 0.10), transparent 26rem),
         linear-gradient(135deg, #090d18 0%, #111827 52%, #090c14 100%);
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    font-family: "Inter", "Segoe UI", "Times New Roman", sans-serif;
 }
 
 .reader-nav {
@@ -61,7 +61,7 @@
     color: var(--ink);
     background: linear-gradient(135deg, #fff, #8791a0);
     box-shadow: 0 0 24px rgba(232, 237, 242, 0.18);
-    font-family: Cinzel, serif;
+    font-family: Georgia, "Times New Roman", serif;
 }
 
 .reader-nav-links {
@@ -135,7 +135,7 @@
 .reader-kicker {
     margin: 0 0 12px;
     color: #aeb9c7;
-    font-family: Orbitron, sans-serif;
+    font-family: "Noto Serif", Georgia, serif;
     font-size: 11px;
     letter-spacing: 0.22em;
 }
@@ -145,7 +145,7 @@
     font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
     font-size: clamp(34px, 4vw, 50px);
     line-height: 0.96;
-    letter-spacing: -0.04em;
+    letter-spacing: normal;
     color: #f7f9fc;
     text-shadow: 0 12px 40px rgba(193, 214, 234, 0.12);
 }
@@ -237,8 +237,7 @@
 
 .reader-section-heading h2 {
     margin: 0;
-   font-family: "Inter", Arial, sans-serif;
-letter-spacing: normal;
+   font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
     font-size: 26px;
 }
 
@@ -336,7 +335,7 @@ letter-spacing: normal;
 .reader-book-meta h3 {
     min-height: 50px;
     margin: 0;
-font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
+    font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
     font-size: 21px;
     line-height: 1.15;
 }
@@ -759,7 +758,7 @@ font-family: "Inter", Arial, sans-serif;letter-spacing: normal;
 
 .reader-admin-heading-copy strong {
     color: #f8fafc;
-    font-family: Cinzel, Georgia, serif;
+    font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(20px, 2.5vw, 27px);
     line-height: 1.2;
 }

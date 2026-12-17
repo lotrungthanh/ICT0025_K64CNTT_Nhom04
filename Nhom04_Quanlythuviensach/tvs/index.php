@@ -1,9 +1,11 @@
 ﻿<?php
 require_once __DIR__ . '/auth.php';
+
 if (!current_user()) {
     header('Location: /tvs/login.php');
     exit;
 }
+
 switch ($_SESSION['user']['vai_tro'] ?? '') {
     case 'doc_gia':
         $destination = '/tvs/docgia/index.php';
