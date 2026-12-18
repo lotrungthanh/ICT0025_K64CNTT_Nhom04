@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 15, 2026 lúc 07:43 AM
+-- Thời gian đã tạo: Th12 17, 2026 lúc 05:54 PM
 -- Phiên bản máy phục vụ: 10.11.16-MariaDB
 -- Phiên bản PHP: 8.5.12
 
@@ -93,12 +93,12 @@ INSERT INTO `chi_tiet_muon` (`ma_phieu_muon`, `ma_sach`, `ngay_tra`, `tien_phat`
 (48, 9, NULL, 0, 'dang_muon'),
 (49, 8, NULL, 0, 'dang_muon'),
 (50, 18, NULL, 0, 'dang_muon'),
-(51, 23, NULL, 0, 'dang_muon'),
 (52, 6, '2026-12-13', 0, 'da_tra'),
-(53, 5, NULL, 0, 'dang_muon'),
+(53, 5, '2026-12-17', 0, 'da_tra'),
 (54, 28, '2026-12-13', 0, 'da_tra'),
-(55, 8, NULL, 0, 'dang_muon'),
-(56, 7, NULL, 0, 'dang_muon');
+(55, 8, '2026-12-17', 0, 'da_tra'),
+(56, 7, '2026-12-17', 0, 'da_tra'),
+(57, 27, '2026-12-17', 0, 'da_tra');
 
 -- --------------------------------------------------------
 
@@ -122,8 +122,6 @@ CREATE TABLE `doc_gia` (
 --
 
 INSERT INTO `doc_gia` (`ma_doc_gia`, `ma_the`, `ho_ten`, `so_dien_thoai`, `dia_chi`, `ngay_het_han`, `trang_thai`, `ma_nguoi_dung`) VALUES
-(2, 'TV2026002', 'Lê Thị Bình', '0900000004', 'Điện Biên', '2027-09-01', 'hoat_dong', NULL),
-(3, 'TV2026003', 'Phạm Quốc Cường', '0900000005', 'Lai Châu', '2027-09-05', 'hoat_dong', NULL),
 (4, 'TV2026004', 'Trần Minh Đức', '0900000006', 'Hòa Bình', '2027-09-10', 'hoat_dong', NULL),
 (5, 'TV2026005', 'Hoàng Thị Em', '0900000007', 'Yên Bái', '2027-09-11', 'hoat_dong', NULL),
 (6, 'TV2026006', 'Vũ Thanh Hà', '0900000008', 'Lào Cai', '2027-09-12', 'hoat_dong', NULL),
@@ -139,16 +137,13 @@ INSERT INTO `doc_gia` (`ma_doc_gia`, `ma_the`, `ho_ten`, `so_dien_thoai`, `dia_c
 (17, 'TV2026017', 'Lường Văn Tùng', '0900000019', 'Sơn La', '2027-09-23', 'hoat_dong', NULL),
 (18, 'TV2026018', 'Quàng Thị Uyên', '0900000020', 'Điện Biên', '2027-09-24', 'hoat_dong', NULL),
 (19, 'TV2026019', 'Mùa A Vàng', '0900000021', 'Lai Châu', '2027-09-25', 'hoat_dong', NULL),
-(20, 'TV2026020', 'Giàng Thị Xuân', '0900000022', 'Hòa Bình', '2027-09-06', 'hoat_dong', NULL),
 (21, 'TV2026021', 'Vì Văn Yên', '0900000023', 'Yên Bái', '2027-09-07', 'hoat_dong', NULL),
-(22, 'TV2026022', 'Lù Thị Hoa', '0900000024', 'Lào Cai', '2027-09-08', 'hoat_dong', NULL),
 (23, 'TV2026023', 'Sồng A Páo', '0900000025', 'Mộc Châu, Sơn La', '2027-09-09', 'hoat_dong', NULL),
 (24, 'TV2026024', 'Điêu Thị Hương', '0900000026', 'Mai Sơn, Sơn La', '2027-09-10', 'hoat_dong', NULL),
-(25, 'TV2026025', 'Tạ Văn Kiên', '0900000027', 'Sơn La', '2027-09-11', 'hoat_dong', NULL),
 (26, 'TV2026026', 'Nguyễn Thị Linh', '0900000028', 'Điện Biên', '2027-09-12', 'hoat_dong', NULL),
 (42, 'TV20260157E45', 'thanh', '09876778768', 'db', '2027-12-13', 'hoat_dong', NULL),
-(43, 'TV20260165F62', 'thanh', '', '', '2027-12-13', 'hoat_dong', NULL),
-(44, 'TV2026017ECBE', 'th', '09876778765', 'db', '2027-12-13', 'hoat_dong', NULL);
+(44, 'TV2026017ECBE', 'th', '09876778765', 'db', '2027-12-13', 'hoat_dong', NULL),
+(49, 'TV20260246459', 't', '', '', '2027-12-17', 'hoat_dong', NULL);
 
 -- --------------------------------------------------------
 
@@ -173,7 +168,8 @@ INSERT INTO `nguoi_dung` (`ma_nguoi_dung`, `ten_dang_nhap`, `mat_khau_ma_hoa`, `
 (1, 'admin', '$2y$12$g8NF4rqu1jjaarJ32.aD5ueQIEUzrwW8DOAp6kPzPhlNdj0zoD8rS', 'Quản trị hệ thống', 'quan_tri', 1),
 (2, 'thuthu1', '$2y$12$Hb6.qAnjGTLBMEqRc2yU8e0MbKHbkrdcapLqGsrpCNrdFt/9V7g56', 'Trần Thị Thủ Thư', 'thu_thu', 1),
 (16, 'thanhlo', '$2y$12$wV3nImWzlcY7tnTFXuPZxewDFdRG.3rg4V/zRB7fhdPl7v.Eea/d2', 'thanh', 'doc_gia', 1),
-(17, '123qwe', '$2y$12$yxU34L83KGBr8/bJ56Acp.mhU2n1MmcgFcbQyzNtQ3xqt1TZ4Lv5O', 'th', 'doc_gia', 1);
+(17, '123qwe', '$2y$12$yxU34L83KGBr8/bJ56Acp.mhU2n1MmcgFcbQyzNtQ3xqt1TZ4Lv5O', 'th', 'doc_gia', 1),
+(24, '123qweasd', '$2y$12$vBswTJP2dIBH6FxPEB3qp.47HtqBIpYjxKOK1JQJY.NuCTvTURsbq', 't', 'doc_gia', 1);
 
 -- --------------------------------------------------------
 
@@ -194,7 +190,12 @@ INSERT INTO `nguoi_dung_doc_gia` (`ma_nguoi_dung`, `ma_doc_gia`) VALUES
 (13, 40),
 (15, 42),
 (16, 43),
-(17, 44);
+(17, 44),
+(20, 45),
+(21, 46),
+(22, 47),
+(23, 48),
+(24, 49);
 
 -- --------------------------------------------------------
 
@@ -266,12 +267,12 @@ INSERT INTO `phieu_muon` (`ma_phieu_muon`, `ma_the`, `ma_doc_gia`, `ma_nguoi_dun
 (48, 'TV2026002', 2, 2, '2026-11-16', '2026-11-30'),
 (49, 'TV2026028', 28, 1, '2026-11-18', '2026-12-02'),
 (50, 'TV2026020', 20, 2, '2026-11-21', '2026-12-05'),
-(51, NULL, 25, 2, '2026-12-12', '2026-12-26'),
 (52, 'TV20260157E45', 42, 2, '2026-12-13', '2027-04-04'),
 (53, 'TV2026017ECBE', 44, 2, '2026-12-13', '2026-12-27'),
 (54, 'TV2026017ECBE', 44, 2, '2026-12-13', '2026-12-27'),
 (55, 'TV2026017ECBE', 44, 2, '2026-12-13', '2027-01-10'),
-(56, 'TV2026017ECBE', 44, 1, '2026-12-13', '2026-12-27');
+(56, 'TV2026017ECBE', 44, 1, '2026-12-13', '2026-12-27'),
+(57, 'TV2026017ECBE', 44, 2, '2026-12-17', '2026-12-31');
 
 -- --------------------------------------------------------
 
@@ -287,26 +288,25 @@ CREATE TABLE `sach` (
   `ma_the_loai` smallint(5) UNSIGNED DEFAULT NULL,
   `tong_so_ban` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
   `so_ban_con` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
-  `vi_tri_ke` varchar(50) DEFAULT NULL
+  `vi_tri_ke` varchar(50) DEFAULT NULL,
+  `anh_bia` varchar(255) DEFAULT NULL,
+  `noi_dung` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `sach`
 --
 
-INSERT INTO `sach` (`ma_sach`, `ten_sach`, `tac_gia`, `nam_xuat_ban`, `ma_the_loai`, `tong_so_ban`, `so_ban_con`, `vi_tri_ke`) VALUES
-(5, 'Cơ sở dữ liệu', 'Nhiều tác giả', '2019', 3, 2, 1, 'C2-01'),
-(6, 'Tôi thấy hoa vàng trên cỏ xanh', 'Nguyễn Nhật Ánh', '2010', 1, 3, 3, 'A1-03'),
-(7, 'Số đỏ', 'Vũ Trọng Phụng', '1936', 1, 2, 1, 'A1-04'),
-(8, 'Tắt đèn', 'Ngô Tất Tố', '1939', 1, 2, 0, 'A1-05'),
-(23, 'PHP', 'lotrungthanh', '2021', 3, 6, 1, NULL),
-(24, 'Dấu Ấn Ngân Hà', 'Nguyễn An Minh', '2026', 7, 5, 5, NULL),
-(25, 'Thành Phố Bạc', 'Trần Vũ Lam', '2025', 7, 4, 4, NULL),
-(26, 'Nhật Ký Thiên Hà', 'Hà Nguyệt', '2024', 7, 6, 6, NULL),
-(27, 'Kim Loại Thức Tỉnh', 'Lê Minh Khôi', '2026', 9, 3, 3, NULL),
-(28, 'Cổng Kỷ Nguyên', 'Phạm Thiên Dương', '2023', 8, 4, 4, NULL),
-(29, 'Đồng Hồ Tơ Sợi', 'Đỗ Hạ Vy', '2025', 8, 5, 5, NULL),
-(30, 'Vợ Chồng A Phủ', 'Tô Hoài', '1952', 1, 10, 10, NULL);
+INSERT INTO `sach` (`ma_sach`, `ten_sach`, `tac_gia`, `nam_xuat_ban`, `ma_the_loai`, `tong_so_ban`, `so_ban_con`, `vi_tri_ke`, `anh_bia`, `noi_dung`) VALUES
+(7, 'Số đỏ', 'Vũ Trọng Phụng', '1936', 1, 2, 2, 'A1-04', '/tvs/images/covers/sach-1797517283-6697df09d6.webp', 'Số đỏ là một tiểu thuyết văn học của nhà văn Vũ Trọng Phụng đăng trên Hà Nội báo từ số 40 ngày 7 tháng 10 năm 1936 và được in thành sách lần đầu vào năm 1938, với 20 chương. Tác phẩm xoay quanh nhân vật chính là Xuân - biệt danh là Xuân Tóc đỏ - từ chỗ là một kẻ bị coi là hạ lưu, bỗng chốc đã bước lên tầng lớp danh giá của xã hội nhờ trào lưu Âu hóa của giới tiểu tư sản Hà Nội khi đó. Tác phẩm Số đỏ, cũng như các tác phẩm khác của Vũ Trọng Phụng đã từng bị cấm lưu hành tại Việt Nam Dân chủ Cộng hòa trước năm 1975 cũng như tại Việt Nam sau ngày thống nhất từ năm 1975 cho đến năm 1986.[1] Cho đến nay, Số đỏ đã được tái xuất bản và được phê duyệt ở Việt Nam. Đồng thời một đoạn trích của tác phẩm này cũng được đưa vào chương trình Ngữ văn lớp 12 (sách giáo khoa Ngữ Văn 12, chương trình mới, tập 1) với tên gọi: Xuân Tóc Đỏ cứu quốc (Nhan đề văn bản là một phần tên của chương XX trong tiểu thuyết Số đỏ: Xuân Tóc Đỏ cứu quốc - Xuân Tóc Đỏ vĩ nhân - Nỗi buồn của ông bố vợ không bị đấm.)\r\n\r\nSố đỏ được xem là một tác phẩm có nhiều ảnh hưởng lớn đến đời sống xã hội Việt Nam, với nhiều nhân vật và câu nói trong tác phẩm đã đi vào cuộc sống đời thường. Số đỏ cũng đã được dựng thành kịch và phim.'),
+(8, 'Tắt đèn', 'Ngô Tất Tố', '1939', 1, 2, 1, 'A1-05', '/tvs/images/covers/sach-1797517360-a305faac43.webp', 'Tắt đèn là một tiểu thuyết của nhà văn Ngô Tất Tố được in trên báo Việt nữ vào năm 1937.[1] Được đánh giá là một trong những tác phẩm văn học hiện thực phê phán tiêu biểu nhất của Ngô Tất Tố, Tắt đèn nói về cuộc sống khốn khổ của tầng lớp nông dân Việt Nam đầu thế kỉ XX dưới ách đô hộ của thực dân Pháp.\r\n\r\nTắt đèn gồm 27 chương, trong đó chương XVIII của tác phẩm là 1 trong những tác phẩm được học trong chương trình Ngữ văn 8 tập 1 do Nhà xuất bản giáo dục Việt Nam phát hành với tựa đề \"Tức nước vỡ bờ\". (chương trình giáo dục cũ)'),
+(24, 'Nhưng tấm lòng cao cả', 'Nguyễn An Minh', '2026', 7, 5, 5, NULL, '/tvs/images/covers/sach-1797517467-f80d58a3fb.jpg', 'Những tấm lòng cao cả hay Tâm hồn cao thượng (tiếng Ý: Cuore; nghĩa là Trái tim) là một cuốn tiểu thuyết trẻ em của nhà văn người Ý Edmondo De Amicis.[1] Lấy bối cảnh trong lúc nước Ý đang thống nhất cũng như nói về đề tài yêu nước. Tiểu thuyết được xuất bản đầu tiên vào ngày 18 tháng 10, năm 1886, ngày khai trường ở Ý và trở thành một hiện tượng xuất bản ngay lập tức.\r\n\r\nXuyên suốt tiểu thuyết là những vấn đề xã hội như sự nghèo đói, Coure cho thấy ảnh hưởng của tư tưởng chính trị cánh tả trong những tác phẩm của Amicis (ngay sau khi viết tác phẩm này ông gia nhập Đảng xã hội Ý). Vì thế, cuốn sách đã có ảnh hưởng rất lớn ở các nước thuộc Khối Xô Viết. Mặt khác, sự cổ xúy chủ nghĩa dân tộc và lòng yêu nước cũng làm cuốn sách rất được hoan nghênh trong thời Phát xít Ý.\r\n\r\nBỏ qua những cái nhìn với nhãn quan chính trị, cuốn sách này được dịch ra rất nhiều ngôn ngữ (như tiếng Tây Ban Nha, tiếng Trung Hoa, tiếng Hebrew,...) và được ưa chuộng vì văn phong giản dị và ý nghĩa giáo dục về tình nhân ái.'),
+(25, 'Đắc Nhân Tâm', 'Dale Carnegie', '1936', 7, 4, 4, NULL, '/tvs/images/covers/sach-1797519620-04dd2986e6.jpg', 'Đắc nhân tâm (Được lòng người), tên tiếng Anh là How to Win Friends and Influence People là một quyển sách nhằm tự giúp bản thân (self-help) bán chạy nhất từ trước đến nay. Quyển sách này do Dale Carnegie viết và đã được xuất bản lần đầu vào năm 1936, nó đã được bán 15 triệu bản trên khắp thế giới.[1][2] Nó cũng là quyển sách bán chạy nhất của New York Times trong 10 năm. Tác phẩm được đánh giá là cuốn sách đầu tiên và hay nhất trong thể loại này, có ảnh hưởng thay đổi cuộc đời đối với hàng triệu người trên thế giới.\r\n\r\nTóm tắt nội dung\r\nQuyển sách đưa ra các lời khuyên về cách thức cư xử, ứng xử và giao tiếp với mọi người để đạt được thành công trong cuộc sống (theo bản dịch của dịch giả Nguyễn Hiến Lê). Quyển sách gồm 6 phần, mỗi phần có nhiều chương,'),
+(26, 'Nhật Ký Thiên Hà', 'Hà Nguyệt', '2024', 7, 6, 6, NULL, NULL, NULL),
+(27, 'Kim Loại Thức Tỉnh', 'Lê Minh Khôi', '2026', 9, 3, 3, NULL, NULL, NULL),
+(28, 'Cổng Kỷ Nguyên', 'Phạm Thiên Dương', '2023', 8, 4, 4, NULL, NULL, NULL),
+(29, 'Đồng Hồ Tơ Sợi', 'Đỗ Hạ Vy', '2025', 8, 5, 5, NULL, NULL, NULL),
+(30, 'Vợ Chồng A Phủ', 'Tô Hoài', '1952', 1, 10, 10, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -363,7 +363,8 @@ INSERT INTO `yeu_cau_muon` (`ma_yc_muon`, `ma_doc_gia`, `ma_sach`, `ngay_yc`, `h
 (6, 44, 5, '2026-12-13 14:47:46', '2026-12-27', 'da_duyet', 53, 'thu_cong'),
 (7, 44, 28, '2026-12-13 14:48:21', '2026-12-27', 'da_duyet', 54, 'thu_cong'),
 (8, 44, 8, '2026-12-13 14:51:08', '2026-12-27', 'da_duyet', 55, 'thu_cong'),
-(9, 44, 7, '2026-12-13 14:57:14', '2026-12-27', 'da_duyet', 56, 'thu_cong');
+(9, 44, 7, '2026-12-13 14:57:14', '2026-12-27', 'da_duyet', 56, 'thu_cong'),
+(10, 44, 27, '2026-12-17 17:32:21', '2026-12-31', 'da_duyet', 57, 'thu_cong');
 
 -- --------------------------------------------------------
 
@@ -387,7 +388,11 @@ CREATE TABLE `yeu_cau_tra` (
 
 INSERT INTO `yeu_cau_tra` (`ma_yc_tra`, `ma_doc_gia`, `ma_phieu_muon`, `ma_sach`, `ngay_yc`, `ngay_tra_yc`, `trang_thai`) VALUES
 (1, 42, 52, 6, '2026-12-13 10:43:56', '2026-12-13', 'da_duyet'),
-(2, 44, 54, 28, '2026-12-13 14:56:37', '2026-12-13', 'da_duyet');
+(2, 44, 54, 28, '2026-12-13 14:56:37', '2026-12-13', 'da_duyet'),
+(3, 44, 57, 27, '2026-12-17 17:52:20', '2026-12-17', 'da_duyet'),
+(4, 44, 56, 7, '2026-12-17 17:52:22', '2026-12-17', 'da_duyet'),
+(5, 44, 55, 8, '2026-12-17 17:52:24', '2026-12-17', 'da_duyet'),
+(6, 44, 53, 5, '2026-12-17 17:52:26', '2026-12-17', 'da_duyet');
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -475,19 +480,19 @@ ALTER TABLE `yeu_cau_tra`
 -- AUTO_INCREMENT cho bảng `doc_gia`
 --
 ALTER TABLE `doc_gia`
-  MODIFY `ma_doc_gia` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+  MODIFY `ma_doc_gia` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
 
 --
 -- AUTO_INCREMENT cho bảng `nguoi_dung`
 --
 ALTER TABLE `nguoi_dung`
-  MODIFY `ma_nguoi_dung` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `ma_nguoi_dung` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
 -- AUTO_INCREMENT cho bảng `phieu_muon`
 --
 ALTER TABLE `phieu_muon`
-  MODIFY `ma_phieu_muon` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
+  MODIFY `ma_phieu_muon` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
 
 --
 -- AUTO_INCREMENT cho bảng `sach`
@@ -505,13 +510,13 @@ ALTER TABLE `the_loai`
 -- AUTO_INCREMENT cho bảng `yeu_cau_muon`
 --
 ALTER TABLE `yeu_cau_muon`
-  MODIFY `ma_yc_muon` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `ma_yc_muon` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT cho bảng `yeu_cau_tra`
 --
 ALTER TABLE `yeu_cau_tra`
-  MODIFY `ma_yc_tra` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `ma_yc_tra` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Ràng buộc đối với các bảng kết xuất
