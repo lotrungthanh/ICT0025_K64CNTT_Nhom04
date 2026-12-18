@@ -18,9 +18,9 @@ function csv_send_rows(string $filename, array $header, iterable $rows): void
     header('X-Content-Type-Options: nosniff');
     $output = fopen('php://output', 'wb');
     fwrite($output, "\xEF\xBB\xBF");
-    fputcsv($output, $header, ',', '"', '');
+    fputcsv($output, $header, ';', '"', '');
     foreach ($rows as $row) {
-        fputcsv($output, array_map('csv_safe_cell', $row), ',', '"', '');
+        fputcsv($output, array_map('csv_safe_cell', $row), ';', '"', '');
     }
     fclose($output);
     exit;

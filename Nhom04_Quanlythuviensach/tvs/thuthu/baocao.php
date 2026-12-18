@@ -2,7 +2,26 @@
 require_once __DIR__ . '/auth.php';
 require_thuthu_access();
 require_once __DIR__ . '/../db_connect.php';
+function reportCsvCell($value): string
+{
+    $value = (string)($value ?? '');
+    return preg_match('/^[\s]*[=+@-]/u', $value) ? "'" . $value : $value;
+}
 
+function sendReportCsv(string $filename, array $headers, iterable $rows): void
+{
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('X-Content-Type-Options: nosniff');
+    $output = fopen('php://output', 'wb');
+    fwrite($output, "\xEF\xBB\xBF");
+    fputcsv($output, $headers, ';', '"', '');
+    foreach ($rows as $row) {
+        fputcsv($output, array_map('reportCsvCell', $row), ';', '"', '');
+    }
+    fclose($output);
+    exit;
+}
 $totalBooks = 0;
 $availableBooks = 0;
 $borrowedCopies = 0;
