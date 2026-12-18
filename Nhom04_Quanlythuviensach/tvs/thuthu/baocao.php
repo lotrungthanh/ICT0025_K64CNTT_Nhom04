@@ -2,26 +2,8 @@
 require_once __DIR__ . '/auth.php';
 require_thuthu_access();
 require_once __DIR__ . '/../db_connect.php';
-function reportCsvCell($value): string
-{
-    $value = (string)($value ?? '');
-    return preg_match('/^[\s]*[=+@-]/u', $value) ? "'" . $value : $value;
-}
+require_once __DIR__ . '/../partials/csv_helpers.php';
 
-function sendReportCsv(string $filename, array $headers, iterable $rows): void
-{
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="' . $filename . '"');
-    header('X-Content-Type-Options: nosniff');
-    $output = fopen('php://output', 'wb');
-    fwrite($output, "\xEF\xBB\xBF");
-    fputcsv($output, $headers, ';', '"', '');
-    foreach ($rows as $row) {
-        fputcsv($output, array_map('reportCsvCell', $row), ';', '"', '');
-    }
-    fclose($output);
-    exit;
-}
 $totalBooks = 0;
 $availableBooks = 0;
 $borrowedCopies = 0;
@@ -56,6 +38,54 @@ $activeReaders = $conn->query(
      LIMIT 20"
 );
 
+$export = (string)($_GET['export'] ?? '');
+if ($export === 'summary') {
+    csv_send_rows('thong_ke_thu_vien.csv', ['chi_tieu', 'gia_tri'], [
+        ['Tổng số sách', $totalBooks],
+        ['Sách còn', $availableBooks],
+        ['Độc giả đang mượn', $borrowingReaders],
+        ['Bản đang được mượn', $borrowedCopies],
+    ]);
+}
+if ($export === 'books') {
+    $result = $conn->query(
+        'SELECT s.ma_sach, s.ten_sach, s.tac_gia, s.nam_xuat_ban, t.ten_the_loai, s.tong_so_ban, s.so_ban_con
+         FROM sach s LEFT JOIN the_loai t ON t.ma_the_loai = s.ma_the_loai ORDER BY s.ma_sach ASC'
+    );
+    $rows = csv_rows_from_result($result, static fn(array $book): array => [
+        $book['ma_sach'], $book['ten_sach'], $book['tac_gia'], $book['nam_xuat_ban'],
+        $book['ten_the_loai'], $book['tong_so_ban'], $book['so_ban_con'],
+    ]);
+    csv_send_rows(
+        'danh_sach_sach.csv',
+        ['ma_sach', 'ten_sach', 'tac_gia', 'nam_xuat_ban', 'the_loai', 'tong_so_ban', 'so_ban_con'],
+        $rows
+    );
+}
+if ($export === 'top_books') {
+    $result = $conn->query(
+        "SELECT s.ma_sach, s.ten_sach, s.tac_gia, COUNT(c.ma_sach) AS luot_dang_muon
+         FROM sach s LEFT JOIN chi_tiet_muon c ON c.ma_sach=s.ma_sach AND c.trang_thai='dang_muon'
+         GROUP BY s.ma_sach, s.ten_sach, s.tac_gia ORDER BY luot_dang_muon DESC, s.ten_sach ASC LIMIT 10"
+    );
+    $rows = csv_rows_from_result($result, static fn(array $book): array => [
+        $book['ma_sach'], $book['ten_sach'], $book['tac_gia'], $book['luot_dang_muon'],
+    ]);
+    csv_send_rows('sach_dang_muon_nhieu.csv', ['ma_sach', 'ten_sach', 'tac_gia', 'luot_dang_muon'], $rows);
+}
+if ($export === 'readers') {
+    $result = $conn->query(
+        "SELECT d.ma_doc_gia, d.ma_the, d.ho_ten, COUNT(c.ma_sach) AS dang_muon
+         FROM doc_gia d JOIN phieu_muon p ON p.ma_doc_gia=d.ma_doc_gia
+         JOIN chi_tiet_muon c ON c.ma_phieu_muon=p.ma_phieu_muon AND c.trang_thai='dang_muon'
+         GROUP BY d.ma_doc_gia, d.ma_the, d.ho_ten ORDER BY dang_muon DESC, d.ho_ten ASC"
+    );
+    $rows = csv_rows_from_result($result, static fn(array $reader): array => [
+        $reader['ma_doc_gia'], $reader['ma_the'], $reader['ho_ten'], $reader['dang_muon'],
+    ]);
+    csv_send_rows('doc_gia_dang_muon.csv', ['ma_doc_gia', 'ma_the', 'ho_ten', 'dang_muon'], $rows);
+}
+
 function reportEscape($value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -86,6 +116,26 @@ function reportEscape($value): string
             <article><span>Độc giả đang mượn</span><strong><?= $borrowingReaders ?></strong><small>người đang giữ sách</small></article>
             <article><span>Bản đang được mượn</span><strong><?= $borrowedCopies ?></strong><small>cuốn/bản đang lưu hành</small></article>
         </div>
+
+        <section class="report-csv" aria-labelledby="csvTitle">
+            <div>
+                <h2 id="csvTitle">Nhập / xuất CSV</h2>
+                <p>Tải báo cáo hoặc nhập CSV UTF-8. Mẫu 5 cột chỉ thêm sách mới; tệp xuất 7 cột có thể nhập lại để cập nhật tồn kho cho sách cùng mã, tên, tác giả. Số bản đang mượn phải khớp phiếu mượn; tệp nhập không xóa sách vắng mặt.</p>
+                <nav class="report-csv-links" aria-label="Tải báo cáo CSV">
+                    <a href="?export=summary">Xuất thống kê tổng quan</a>
+                    <a href="?export=books">Xuất danh sách sách</a>
+                    <a href="?export=top_books">Xuất sách đang mượn nhiều</a>
+                    <a href="?export=readers">Xuất độc giả đang mượn</a>
+                    <a href="/tvs/admin/csv.php?action=template">Tải CSV mẫu nhập sách</a>
+                </nav>
+            </div>
+            <form action="/tvs/admin/csv.php" method="post" enctype="multipart/form-data" class="report-csv-form">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                <label for="csv_file">Chọn tệp CSV (tối đa 2 MB, 1.000 dòng)</label>
+                <div><input type="file" id="csv_file" name="csv_file" accept=".csv,text/csv" required>
+                    <button type="submit">Nhập danh sách sách</button></div>
+            </form>
+        </section>
 
         <div class="report-grid">
             <section><h2>Sách đang được mượn nhiều</h2><div class="book-table-wrap"><table class="book-management-table"><thead><tr><th>Tên sách</th><th>Tác giả</th><th>Đang mượn</th><th>Còn / Tổng</th></tr></thead><tbody>

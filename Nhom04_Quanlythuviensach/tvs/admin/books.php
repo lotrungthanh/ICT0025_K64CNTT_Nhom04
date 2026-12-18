@@ -73,10 +73,11 @@ require_admin();
             <div class="card-body">
                 <h3 id="csv-title" class="h5">Nhập / xuất danh sách sách (CSV UTF-8)</h3>
                 <p class="mb-2"><a href="csv.php?action=template">Tải tệp CSV mẫu</a> · <a href="csv.php?action=export">Xuất toàn bộ sách</a></p>
+                <p class="small text-secondary">Mẫu 5 cột chỉ thêm sách mới. Tệp xuất 7 cột có thể nhập lại để cập nhật năm, thể loại và tồn kho cho sách cùng mã, tên, tác giả; số bản đang mượn phải khớp phiếu mượn. Nhập CSV không xóa sách vắng mặt.</p>
                 <form action="csv.php" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                     <div class="col-md-7">
-                        <label for="csv_file" class="form-label">Tệp CSV (tối đa 2 MB, 1.000 dòng)</label>
+                        <label for="csv_file" class="form-label">Tệp CSV UTF-8 (tối đa 2 MB, 1.000 dòng)</label>
                         <input type="file" id="csv_file" name="csv_file" class="form-control" accept=".csv,text/csv" required>
                     </div>
                     <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Nhập CSV</button></div>
