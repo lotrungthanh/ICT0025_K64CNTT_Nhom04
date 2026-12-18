@@ -2,6 +2,7 @@
 require_once __DIR__ . '/auth.php';
 require_thuthu_access();
 require_once __DIR__ . '/../db_connect.php';
+require_once __DIR__ . '/../partials/csv_helpers.php';
 
 $totalBooks = 0;
 $availableBooks = 0;
@@ -61,12 +62,36 @@ function reportEscape($value): string
             <div><p class="section-kicker">BÁO CÁO THƯ VIỆN</p><h1>Thống kê tổng quan</h1><p>Số liệu cập nhật theo tình trạng mượn hiện tại.</p></div>
         </div>
 
+        <?php csv_render_notice('csv_import_result', 'books'); ?>
+
         <div class="report-stats">
             <article><span>Tổng số sách</span><strong><?= $totalBooks ?></strong><small>toàn bộ bản trong kho</small></article>
             <article><span>Sách còn</span><strong><?= $availableBooks ?></strong><small>đang có thể cho mượn</small></article>
             <article><span>Độc giả đang mượn</span><strong><?= $borrowingReaders ?></strong><small>người đang giữ sách</small></article>
             <article><span>Bản đang được mượn</span><strong><?= $borrowedCopies ?></strong><small>cuốn/bản đang lưu hành</small></article>
         </div>
+
+        <section class="report-csv" aria-label="Nhập và xuất dữ liệu CSV">
+            <div>
+                <h2>Nhập / Xuất dữ liệu CSV (Sách &amp; Độc giả)</h2>
+                <p>Xuất danh sách ra file CSV để lưu trữ hoặc chỉnh sửa bằng Excel (CSV UTF-8), sau đó tải lên để nhập hàng loạt vào hệ thống.</p>
+                <div class="report-csv-links">
+                    <a href="/tvs/thuthu/sach_xuat_csv.php">Xuất CSV Sách</a>
+                    <a href="/tvs/thuthu/sach_xuat_csv.php?mau=1">Tải mẫu CSV Sách</a>
+                    <a href="/tvs/thuthu/docgia1/xuat_csv.php">Xuất CSV Độc giả</a>
+                    <a href="/tvs/thuthu/docgia1/xuat_csv.php?mau=1">Tải mẫu CSV Độc giả</a>
+                </div>
+            </div>
+
+            <form class="report-csv-form" method="post" action="/tvs/thuthu/nhap_csv.php" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= reportEscape(csrf_token()) ?>">
+                <label for="report_csv_file">Chọn file CSV để nhập (tự động nhận diện Sách hoặc Độc giả theo tiêu đề cột)</label>
+                <div>
+                    <input id="report_csv_file" type="file" name="csv_file" accept=".csv,text/csv" required>
+                    <button type="submit">Nhập file CSV</button>
+                </div>
+            </form>
+        </section>
 
         <div class="report-grid">
             <section><h2>Sách đang được mượn nhiều</h2><div class="book-table-wrap"><table class="book-management-table"><thead><tr><th>Tên sách</th><th>Tác giả</th><th>Đang mượn</th><th>Còn / Tổng</th></tr></thead><tbody>

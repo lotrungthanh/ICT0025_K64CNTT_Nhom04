@@ -5,12 +5,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     ?>
 <!doctype html>
 <html lang="vi">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/tvs/assests/css/pages/dangxuat.css">
     <title>Đăng xuất</title>
+    <link rel="stylesheet" href="/tvs/assests/css/pages/dangxuat.css">
     
 </head>
 
