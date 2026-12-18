@@ -14,7 +14,7 @@ if (($_GET['registered'] ?? '') === '1') {
     $registeredCard = $_SESSION['registered_card'] ?? null;
     unset($_SESSION['registered_card']);
     if (is_string($registeredCard) && $registeredCard !== '') {
-        $error .= ' Mã thẻ thư viện của bạn: ' . $registeredCard . '. Hãy lưu lại để gửi yêu cầu mượn sách.';
+        $error .= ' Mã thẻ thư viện của bạn: ' . $registeredCard . '';
     }
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

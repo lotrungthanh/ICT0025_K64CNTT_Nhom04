@@ -76,13 +76,6 @@ function require_docgia(): void
     }
 }
 
-function require_tvsdocgia_admin(): void
-{
-    require_login();
-    if (($_SESSION['user']['vai_tro'] ?? '') !== 'quan_tri') {
-        deny_forbidden_access();
-    }
-}
 
 function require_thuthu_access(): void
 {
@@ -101,4 +94,34 @@ function deny_forbidden_access(): void
         . '<a href="/tvs/index.php">Quay về trang chủ</a></div></html>';
     exit;
 }
+
+function database_error_message(Throwable $error, string $context = 'database'): string
+{
+    error_log('[' . $context . '] ' . $error->getMessage());
+
+    if ($error instanceof mysqli_sql_exception || $error instanceof PDOException) {
+        return 'Không thể xử lý dữ liệu lúc này. Vui lòng thử lại sau.';
+    }
+
+    return 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.';
+}
+
+set_exception_handler(function (Throwable $error): void {
+    $message = database_error_message($error, 'uncaught_exception');
+    $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+
+    if (str_contains((string)$accept, 'application/json') || str_contains($_SERVER['REQUEST_URI'] ?? '', '/ajax.php')) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(['success' => false, 'message' => $message], JSON_UNESCAPED_UNICODE);
+        return;
+    }
+
+    http_response_code(500);
+    echo '<!doctype html><html lang="vi"><meta charset="utf-8"><title>Lỗi hệ thống</title>'
+        . '<main style="max-width:640px;margin:80px auto;font-family:system-ui;padding:24px">'
+        . '<h1>Không thể hoàn tất yêu cầu</h1>'
+        . '<p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>'
+        . '<a href="/tvs/index.php">Quay về trang chủ</a></main></html>';
+});
 

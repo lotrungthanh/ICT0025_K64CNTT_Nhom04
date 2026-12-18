@@ -49,10 +49,14 @@ $docGias = $stmt->fetchAll();
         </div>
     <?php endif; ?>
 
-    <?php if (isset($_GET['err']) && $_GET['err'] === 'fk_error'): ?>
+    <?php if (isset($_GET['err'])): ?>
+        <?php if ($_GET['err'] === 'fk_error'): ?>
         <div class="alert alert-danger">
             Không thể xóa độc giả này vì đã có lịch sử mượn sách trong hệ thống! Bạn có thể chuyển trạng thái sang <strong>Bị khóa</strong>.
         </div>
+        <?php elseif ($_GET['err'] === 'not_found'): ?>
+        <div class="alert alert-warning">Không tìm thấy độc giả cần cập nhật.</div>
+        <?php endif; ?>
     <?php endif; ?>
 
     <!-- Form tìm kiếm -->

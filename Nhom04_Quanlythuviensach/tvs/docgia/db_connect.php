@@ -1,12 +1,7 @@
 ﻿<?php
 require_once __DIR__ . '/../auth.php';
 require_tvsdocgia_access();
-
-// Khai báo thông tin kết nối CSDL
-$server = "localhost"; // Tên máy chủ
-$user = "root"; // Tên người dùng CSDL
-$pwd = ""; // Mật khẩu người dùng CSDL
-$db_name = "thuvien1"; // Tên CSDL
+require_once __DIR__ . '/../db_connect.php';
 
 // Bật reporting dưới dạng exception để bắt nhiều lỗi hơn có kiểm soát
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
