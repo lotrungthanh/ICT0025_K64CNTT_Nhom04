@@ -14,7 +14,7 @@ switch ($_SESSION['user']['vai_tro'] ?? '') {
         $destination = '/tvs/thuthu/docgia1/index.php';
         break;
     case 'quan_tri':
-        $destination = '/tvs/admin/books.php';
+        $destination = '/tvs/admin/index.php';
         break;
     default:
         deny_forbidden_access();
