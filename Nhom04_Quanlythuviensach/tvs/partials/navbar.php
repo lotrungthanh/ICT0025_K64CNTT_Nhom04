@@ -9,7 +9,7 @@
             <ul class="navbar-nav">
                 <li class="nav-item"><a class="nav-link" href="/tvs/index.php">Trang chủ</a></li>
                 <?php if (in_array($_SESSION['user']['vai_tro'] ?? '', ['doc_gia', 'quan_tri'], true)): ?>
-                <li class="nav-item"><a class="nav-link" href="/tvs/docgia/index.php">Khu vực độc giả</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tvs/docgia/index.php">Độc giả</a></li>
                 <?php endif; ?>
                 <?php if (in_array($_SESSION['user']['vai_tro'] ?? '', ['quan_tri', 'thu_thu'], true)): ?>
                 <?php if (($_SESSION['user']['vai_tro'] ?? '') === 'quan_tri'): ?>

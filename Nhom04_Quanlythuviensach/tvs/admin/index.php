@@ -26,9 +26,6 @@ require_admin();
             <a class="dashboard-action" href="/tvs/thuthu/index.php">
                 <span class="action-title">Thủ thư</span>
             </a>
-            <a class="dashboard-action" href="/tvs/thuthu/sach.php">
-                <span class="action-title">Xem và sửa sách</span>
-            </a>
             <a class="dashboard-action" href="/tvs/thuthu/baocao.php">
                 <span class="action-title">Thống kê và báo cáo</span>
             </a>
