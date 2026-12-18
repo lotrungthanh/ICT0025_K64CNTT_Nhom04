@@ -160,6 +160,7 @@ function h($value): string
             <?php if (isset($_GET['error'])): ?><p class="books-notice error" role="alert">
                 <?= $_GET['error'] === 'book_in_use' ? 'Không thể xóa sách đang được mượn.' : 'Thông tin chưa hợp lệ hoặc thể loại không tồn tại.' ?>
             </p><?php endif; ?>
+
             <form class="book-edit-form" method="post" action="/tvs/thuthu/sach.php" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>"><input type="hidden" name="action"
                     value="<?= $editing ? 'update' : 'create' ?>">

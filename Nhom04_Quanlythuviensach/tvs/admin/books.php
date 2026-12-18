@@ -44,12 +44,6 @@ require_admin();
             <h2 class="text-primary mb-0">Danh sách sách</h2>
             <a href="add.php" class="btn btn-success">Thêm sách</a>
         </div>
-        <?php if (isset($_GET['imported']) || isset($_GET['import_errors'])): ?>
-            <div class="alert alert-info" role="status">
-                Đã nhập <?= (int)($_GET['imported'] ?? 0) ?> dòng.
-                <?php if (isset($_GET['import_errors'])): ?>Có <?= (int)$_GET['import_errors'] ?> dòng lỗi. <a class="alert-link" href="csv.php?action=results">Xem chi tiết</a><?php endif; ?>
-            </div>
-        <?php endif; ?>
         <form method="get" class="row g-2 mb-3" role="search">
             <div class="col-md-5">
                 <label class="form-label" for="keyword">Tìm sách hoặc tác giả</label>
@@ -69,21 +63,6 @@ require_admin();
                 <a href="books.php" class="btn btn-outline-secondary">Xóa lọc</a>
             </div>
         </form>
-        <section class="card mb-3" aria-labelledby="csv-title">
-            <div class="card-body">
-                <h3 id="csv-title" class="h5">Nhập / xuất danh sách sách (CSV UTF-8)</h3>
-                <p class="mb-2"><a href="csv.php?action=template">Tải tệp CSV mẫu</a> · <a href="csv.php?action=export">Xuất toàn bộ sách</a></p>
-                <p class="small text-secondary">Mẫu 5 cột chỉ thêm sách mới. Tệp xuất 7 cột có thể nhập lại để cập nhật năm, thể loại và tồn kho cho sách cùng mã, tên, tác giả; số bản đang mượn phải khớp phiếu mượn. Nhập CSV không xóa sách vắng mặt.</p>
-                <form action="csv.php" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
-                    <div class="col-md-7">
-                        <label for="csv_file" class="form-label">Tệp CSV UTF-8 (tối đa 2 MB, 1.000 dòng)</label>
-                        <input type="file" id="csv_file" name="csv_file" class="form-control" accept=".csv,text/csv" required>
-                    </div>
-                    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Nhập CSV</button></div>
-                </form>
-            </div>
-        </section>
         <?php if ($result->num_rows > 0): ?>
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">

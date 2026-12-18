@@ -17,7 +17,8 @@ $stmt->execute(['id' => $id]);
 $docGia = $stmt->fetch();
 
 if (!$docGia) {
-    die("Không tìm thấy độc giả!");
+    header('Location: index.php?err=not_found');
+    exit;
 }
 
 $error = '';
