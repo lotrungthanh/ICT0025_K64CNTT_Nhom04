@@ -1,0 +1,108 @@
+* {
+    box-sizing: border-box;
+}
+
+body,
+.logout-page {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #263238;
+    background: linear-gradient(135deg, #eef3f6 0%, #dfeaed 100%);
+}
+
+.card {
+    width: min(420px, 100%);
+    padding: 32px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #dce5e8;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(31, 56, 75, 0.14);
+}
+
+.card h1 {
+    margin: 0 0 10px;
+    color: #1f4e46;
+    font-size: 24px;
+}
+
+.card p {
+    margin: 0 0 24px;
+    color: #66756f;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.card form {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.card button,
+.card a {
+    min-width: 120px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.card button {
+    border: 0;
+    background: #c94b50;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.card button:hover {
+    background: #a93d42;
+    transform: translateY(-1px);
+}
+
+.card button:focus-visible,
+.card a:focus-visible {
+    outline: 3px solid rgba(34, 141, 157, 0.25);
+    outline-offset: 2px;
+}
+
+.card a {
+    border: 1px solid #b9c8c4;
+    background: #ffffff;
+    color: #37554e;
+}
+
+.card a:hover {
+    border-color: #228d9d;
+    background: #f2f8f8;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .card {
+        padding: 24px 18px;
+    }
+
+    .card form {
+        flex-direction: column;
+    }
+
+    .card button,
+    .card a {
+        width: 100%;
+    }
+}
