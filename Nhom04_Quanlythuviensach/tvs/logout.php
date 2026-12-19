@@ -9,11 +9,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Đăng xuất</title>
-    <link rel="stylesheet" href="/tvs/assests/css/pages/dangxuat.css">
+   <link
+    rel="stylesheet"
+    href="/tvs/assests/css/pages/dangxuat.css?v=1">
     
 </head>
 
-<body>
+<body class="logout-page">
     <main class="card">
         <h1>Xác nhận đăng xuất</h1>
         <p>Bạn có muốn kết thúc phiên làm việc hiện tại?</p>
