@@ -73,8 +73,8 @@ if ($action === 'tao_phieu') {
         if (!$docGia) {
             throw new Exception('Mã thẻ độc giả không tồn tại.');
         }
-        if ($docGia['trang_thai'] !== 'hoat_dong' || $docGia['ngay_het_han'] < date('Y-m-d')) {
-            throw new Exception('Thẻ độc giả đã hết hạn hoặc bị khóa.');
+        if ($docGia['ngay_het_han'] < date('Y-m-d')) {
+            throw new Exception('Thẻ độc giả đã hết hạn.');
         }
         $maDocGia = (int)$docGia['ma_doc_gia'];
 

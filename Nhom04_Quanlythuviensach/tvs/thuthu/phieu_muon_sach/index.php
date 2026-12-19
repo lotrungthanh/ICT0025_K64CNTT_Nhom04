@@ -30,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmtReader->execute();
         $reader = $stmtReader->get_result()->fetch_assoc();
         if (!$reader) throw new Exception('Mã thẻ độc giả không tồn tại.');
-        if ($reader['trang_thai'] !== 'hoat_dong' || $reader['ngay_het_han'] < date('Y-m-d')) throw new Exception('Thẻ độc giả đã hết hạn hoặc bị khóa.');
+        if ($reader['ngay_het_han'] < date('Y-m-d')) throw new Exception('Thẻ độc giả đã hết hạn.');
         $ma_doc_gia = (int)$reader['ma_doc_gia'];
 
         $stmtBook = $conn->prepare("SELECT so_ban_con FROM sach WHERE ma_sach = ? LIMIT 1 FOR UPDATE");

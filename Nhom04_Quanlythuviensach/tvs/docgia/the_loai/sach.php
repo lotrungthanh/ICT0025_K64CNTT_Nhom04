@@ -29,7 +29,6 @@ $readerStmt->execute();
 $readerProfile = $readerStmt->get_result()->fetch_assoc() ?: [];
 $canBorrow = !$isAdmin
     && !empty($readerProfile['ma_the'])
-    && ($readerProfile['trang_thai'] ?? '') === 'hoat_dong'
     && ($readerProfile['ngay_het_han'] ?? '') >= date('Y-m-d');
 
 $genreId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -88,7 +87,7 @@ if (!$genre) {
         <?php endif; ?>
         <?php if (!$isAdmin && !$canBorrow): ?>
             <div class="alert alert-warning" role="alert">
-                Tài khoản chưa có thẻ thư viện đang hoạt động. Vui lòng liên hệ thủ thư để liên kết hoặc kiểm tra thẻ.
+                Tài khoản chưa có thẻ thư viện hoặc thẻ đã hết hạn. Vui lòng liên hệ thủ thư để kiểm tra thẻ.
             </div>
         <?php endif; ?>
 

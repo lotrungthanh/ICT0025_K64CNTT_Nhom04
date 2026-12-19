@@ -17,9 +17,9 @@ $fullName = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['ten_dang_nhap'] ?? '');
     $fullName = trim($_POST['ho_ten'] ?? '');
-    $password = (string)($_POST['mat_khau'] ?? '');
-    $confirmPassword = (string)($_POST['xac_nhan_mat_khau'] ?? '');
-    $csrf = (string)($_POST['csrf_token'] ?? '');
+    $password = (string)($_POST['mat_khau' ?? '']);
+    $confirmPassword = (string)($_POST['xac_nhan_mat_khau' ?? '']);
+    $csrf = (string)($_POST['csrf_token' ?? '']);
 
     if (!hash_equals($_SESSION['csrf_register'], $csrf)) {
         $error = 'Phiên đăng ký hết hạn. Vui lòng tải lại trang và thử lại.';
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $cardCheck->close();
 
                 $expiryDate = date('Y-m-d', strtotime('+1 year'));
-                $readerStatus = 'hoat_dong';
+                $readerStatus = 'da_tra';
                 $phone = '';
                 $address = '';
                 $readerInsert = $conn->prepare(

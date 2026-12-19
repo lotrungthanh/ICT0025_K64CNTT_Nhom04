@@ -68,8 +68,8 @@ if (!is_string($postedToken) || empty($_SESSION['csrf_token']) || !hash_equals($
         if (!$reader) {
             throw new BorrowRequestException('Tài khoản chưa được liên kết với thẻ độc giả. Vui lòng liên hệ thủ thư.');
         }
-        if ($reader['trang_thai'] !== 'hoat_dong' || $reader['ngay_het_han'] < date('Y-m-d')) {
-            throw new BorrowRequestException('Thẻ độc giả đã hết hạn hoặc bị khóa. Vui lòng liên hệ thủ thư.');
+        if ($reader['ngay_het_han'] < date('Y-m-d')) {
+            throw new BorrowRequestException('Thẻ độc giả đã hết hạn. Vui lòng liên hệ thủ thư.');
         }
         $readerId = (int)$reader['ma_doc_gia'];
 

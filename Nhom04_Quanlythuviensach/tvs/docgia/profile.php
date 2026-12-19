@@ -69,7 +69,7 @@ try {
             'so_dien_thoai' => '0900000000',
             'dia_chi' => 'Thông tin mô phỏng',
             'ngay_het_han' => $today->modify('+1 year')->format('Y-m-d'),
-            'trang_thai' => 'hoat_dong',
+            'trang_thai' => 'da_tra',
         ];
         $activeLoans = [
             [
@@ -162,8 +162,8 @@ function readerProfileDate($value): string
                         <p class="reader-kicker">THẺ THƯ VIỆN</p>
                         <h2 id="readerProfileName"><?= readerProfileEscape($reader['ho_ten']) ?></h2>
                     </div>
-                    <span class="reader-card-status <?= $reader['trang_thai'] === 'hoat_dong' ? 'is-active' : 'is-locked' ?>">
-                        <?= $reader['trang_thai'] === 'hoat_dong' ? 'Đang hoạt động' : 'Bị khóa' ?>
+                    <span class="reader-card-status <?= $reader['trang_thai'] === 'dang_muon' ? 'is-active' : 'is-locked' ?>">
+                        <?= $reader['trang_thai'] === 'dang_muon' ? 'Đang mượn' : 'Đã trả' ?>
                     </span>
                 </div>
                 <div class="reader-card-code">

@@ -123,16 +123,16 @@ function importReadersFromCsv(mysqli $conn, $handle, string $delimiter, array $c
             $ngayHetHan = $parsedDate;
         }
 
-        // Chuẩn hóa trạng thái thẻ
-        $statusLower = mb_strtolower($trangThaiRaw, 'UTF-8');
-        if ($statusLower === '' || $statusLower === 'hoat_dong' || $statusLower === 'hoạt động') {
-            $trangThai = 'hoat_dong';
-        } elseif ($statusLower === 'bi_khoa' || $statusLower === 'bị khóa') {
-            $trangThai = 'bi_khoa';
+        // Chuẩn hóa trạng thái độc giả
+        $statusLower = mb_strtolower(str_replace([' ', '-'], '_', $trangThaiRaw), 'UTF-8');
+        if ($statusLower === '' || $statusLower === 'da_tra' || $statusLower === 'đã_trả') {
+            $trangThai = 'da_tra';
+        } elseif ($statusLower === 'dang_muon' || $statusLower === 'đang_mượn') {
+            $trangThai = 'dang_muon';
         } else {
             $errorCount++;
             if (count($notes) < $maxNotes) {
-                $notes[] = "Dòng {$lineNumber}: Trạng thái \"{$trangThaiRaw}\" không hợp lệ (chỉ nhận hoat_dong hoặc bi_khoa).";
+                $notes[] = "Dòng {$lineNumber}: Trạng thái \"{$trangThaiRaw}\" không hợp lệ (chỉ nhận dang_muon hoặc da_tra).";
             }
             continue;
         }

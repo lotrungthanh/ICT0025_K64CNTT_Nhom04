@@ -17,10 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $so_dien_thoai = trim($_POST['so_dien_thoai'] ?? '');
     $dia_chi = trim($_POST['dia_chi'] ?? '');
     $ngay_het_han = $_POST['ngay_het_han'] ?? '';
-    $trang_thai = $_POST['trang_thai'] ?? 'hoat_dong';
+    $trang_thai = $_POST['trang_thai'] ?? '';
 
     $validDate = DateTimeImmutable::createFromFormat('!Y-m-d', $ngay_het_han);
-    if ($ma_the === '' || $ho_ten === '' || strlen($ma_the) > 20 || strlen($ho_ten) > 100 || $ngay_het_han === '' || !$validDate || $validDate->format('Y-m-d') !== $ngay_het_han || !in_array($trang_thai, ['hoat_dong', 'bi_khoa'], true)) {
+    if ($ma_the === '' || $ho_ten === '' || strlen($ma_the) > 20 || strlen($ho_ten) > 100 || $ngay_het_han === '' || !$validDate || $validDate->format('Y-m-d') !== $ngay_het_han || !in_array($trang_thai, ['dang_muon', 'da_tra'], true)) {
         $error = 'Vui lòng kiểm tra mã thẻ, họ tên, ngày hết hạn và trạng thái.';
     } else {
         try {
@@ -103,8 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="mb-3">
                     <label class="form-label">Trạng thái</label>
                     <select name="trang_thai" class="form-select">
-                        <option value="hoat_dong" selected>Hoạt động</option>
-                        <option value="bi_khoa">Bị khóa</option>
+                        <option value="dang_muon">Đang mượn</option>
+                        <option value="da_tra" selected>Đã trả</option>
                     </select>
                 </div>
 

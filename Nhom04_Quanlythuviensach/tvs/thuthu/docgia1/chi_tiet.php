@@ -115,8 +115,8 @@ function readerDetailDate($value): string
             <section class="reader-profile" aria-labelledby="readerName">
                 <div class="reader-profile-heading">
                     <p class="reader-detail-eyebrow">HỒ SƠ ĐỘC GIẢ</p>
-                    <span class="reader-status <?= $reader['trang_thai'] === 'hoat_dong' ? 'is-active' : 'is-locked' ?>">
-                        <?= $reader['trang_thai'] === 'hoat_dong' ? 'Hoạt động' : 'Bị khóa' ?>
+                    <span class="reader-status <?= $reader['trang_thai'] === 'dang_muon' ? 'is-active' : 'is-locked' ?>">
+                        <?= $reader['trang_thai'] === 'dang_muon' ? 'Đang mượn' : 'Đã trả' ?>
                     </span>
                 </div>
                 <h1 id="readerName"><?= readerDetailEscape($reader['ho_ten']) ?></h1>

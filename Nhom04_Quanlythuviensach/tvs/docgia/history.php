@@ -8,6 +8,7 @@ $notice = $_SESSION['history_notice'] ?? null;
 unset($_SESSION['history_notice']);
 $error = '';
 $returnRequestTransaction = false;
+$loans = null;
 
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/../partials/borrow_request_helpers.php';
@@ -113,7 +114,6 @@ try {
                    AND c.ma_sach = ?
                    AND c.trang_thai = 'dang_muon'
                    AND p.han_tra >= CURDATE()
-                   AND d.trang_thai = 'hoat_dong'
                    AND d.ngay_het_han >= CURDATE()"
             );
             $stmt->bind_param('iii', $accountId, $loanId, $bookId);
@@ -187,7 +187,7 @@ try {
             <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
 
-        <?php if ($error === '' && $loans->num_rows > 0): ?>
+        <?php if ($error === '' && $loans !== null && $loans->num_rows > 0): ?>
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">
                     <thead class="table-primary">

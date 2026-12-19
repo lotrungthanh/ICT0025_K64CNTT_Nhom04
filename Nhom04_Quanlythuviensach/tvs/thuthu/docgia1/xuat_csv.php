@@ -23,9 +23,9 @@ if (($_GET['mau'] ?? '') === '1') {
     $output = fopen('php://output', 'w');
     csv_write_row($output, $headers);
 
-    // Ghi 2 dòng ví dụ minh họa (ngày hết hạn YYYY-MM-DD, trạng thái: hoat_dong hoặc bi_khoa)
-    csv_write_row($output, ['TV2026101', 'Nguyễn Văn An', '0912345678', 'Hà Nội', '2027-12-31', 'hoat_dong']);
-    csv_write_row($output, ['TV2026102', 'Trần Thị Bình', '0987654321', 'Đà Nẵng', '2027-12-31', 'hoat_dong']);
+    // Ghi 2 dòng ví dụ minh họa (ngày hết hạn YYYY-MM-DD, trạng thái: dang_muon hoặc da_tra)
+    csv_write_row($output, ['TV2026101', 'Nguyễn Văn An', '0912345678', 'Hà Nội', '2027-12-31', 'dang_muon']);
+    csv_write_row($output, ['TV2026102', 'Trần Thị Bình', '0987654321', 'Đà Nẵng', '2027-12-31', 'da_tra']);
 
     fclose($output);
     exit;
@@ -62,7 +62,7 @@ while ($dg = $stmt->fetch()) {
         csv_safe_cell($dg['so_dien_thoai'] ?? ''),
         csv_safe_cell($dg['dia_chi'] ?? ''),
         csv_safe_cell($dg['ngay_het_han'] ?? ''),
-        csv_safe_cell($dg['trang_thai'] ?? 'hoat_dong'),
+        csv_safe_cell($dg['trang_thai'] ?? ''),
     ];
     csv_write_row($output, $row);
 }

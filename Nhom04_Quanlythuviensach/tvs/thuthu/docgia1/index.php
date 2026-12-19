@@ -52,7 +52,7 @@ $docGias = $stmt->fetchAll();
     <?php if (isset($_GET['err'])): ?>
         <?php if ($_GET['err'] === 'fk_error'): ?>
         <div class="alert alert-danger">
-            Không thể xóa độc giả này vì đã có lịch sử mượn sách trong hệ thống! Bạn có thể chuyển trạng thái sang <strong>Bị khóa</strong>.
+            Không thể xóa độc giả này vì đã có lịch sử mượn sách trong hệ thống! Bạn có thể chuyển trạng thái sang <strong>Đã trả</strong>.
         </div>
         <?php elseif ($_GET['err'] === 'not_found'): ?>
         <div class="alert alert-warning">Không tìm thấy độc giả cần cập nhật.</div>
@@ -85,7 +85,9 @@ $docGias = $stmt->fetchAll();
                         <th>Địa chỉ</th>
                         <th>Ngày hết hạn</th>
                         <th>Trạng thái</th>
-                        <th width="300">Hành động</th>
+                        <th width="300">
+
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -99,10 +101,10 @@ $docGias = $stmt->fetchAll();
                                 <td><?= htmlspecialchars($dg['dia_chi'] ?? '') ?></td>
                                 <td><?= date('d/m/Y', strtotime($dg['ngay_het_han'])) ?></td>
                                 <td>
-                                    <?php if ($dg['trang_thai'] === 'hoat_dong'): ?>
-                                        <span class="badge bg-success">Hoạt động</span>
+                                    <?php if ($dg['trang_thai'] === 'dang_muon'): ?>
+                                        <span class="badge bg-success">Đang mượn</span>
                                     <?php else: ?>
-                                        <span class="badge bg-danger">Bị khóa</span>
+                                        <span class="badge bg-secondary">Đã trả</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>

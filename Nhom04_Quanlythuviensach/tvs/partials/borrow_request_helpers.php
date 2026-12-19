@@ -65,8 +65,8 @@ function approveBorrowRequest(mysqli $conn, int $requestId, int $staffId, bool $
         $readerStmt->bind_param('i', $readerId);
         $readerStmt->execute();
         $reader = $readerStmt->get_result()->fetch_assoc();
-        if (!$reader || $reader['trang_thai'] !== 'hoat_dong' || $reader['ngay_het_han'] < date('Y-m-d')) {
-            throw new LoanApprovalException('Thẻ độc giả không tồn tại, đã bị khóa hoặc hết hạn.');
+        if (!$reader || $reader['ngay_het_han'] < date('Y-m-d')) {
+            throw new LoanApprovalException('Thẻ độc giả không tồn tại hoặc đã hết hạn.');
         }
 
         $bookStmt = $conn->prepare(
