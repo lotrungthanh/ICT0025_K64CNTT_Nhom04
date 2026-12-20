@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../auth.php';
 require_thuthu_access();
 require_once __DIR__ . '/../../db_connect.php';
