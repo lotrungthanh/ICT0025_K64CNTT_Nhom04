@@ -1,5 +1,20 @@
 <?php
-require_once __DIR__ . '/../auth.php';
+$authCandidates = [
+    __DIR__ . '/../../auth.php',
+    __DIR__ . '/../../../auth.php',
+    $_SERVER['DOCUMENT_ROOT'] . '/tvs/auth.php',
+];
+$authPath = null;
+foreach ($authCandidates as $p) {
+    if (is_file($p)) {
+        $authPath = $p;
+        break;
+    }
+}
+if (!$authPath) {
+    die('Không tìm thấy auth.php của hệ thống.');
+}
+require_once $authPath;
 require_thuthu_access();
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/borrow_helpers.php';

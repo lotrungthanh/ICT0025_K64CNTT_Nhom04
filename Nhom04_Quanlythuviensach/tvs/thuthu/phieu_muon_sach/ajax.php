@@ -10,10 +10,10 @@ require_once __DIR__ . '/borrow_helpers.php';
 // Trả dữ liệu JSON cho JavaScript, sau đó dừng xử lý trang.
 function send_json(array $payload, int $statusCode = 200): void
 {
-    if (ob_get_length() !== false) {
+    if (ob_get_length()) {
         ob_clean();
     }
-    http_response_code($statusCode);
+    http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
@@ -76,7 +76,6 @@ if ($hanhDong === 'tao_phieu') {
             $maNguoiDung
         );
         $conn->commit();
-
         send_json([
             'success' => true,
             'message' => 'Lập phiếu mượn thành công.',
