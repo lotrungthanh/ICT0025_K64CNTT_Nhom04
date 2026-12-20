@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../auth.php';
 require_thuthu_access();
 ?>
@@ -217,4 +217,3 @@ $ds_sach     = $conn->query("SELECT * FROM sach WHERE so_ban_con > 0 ORDER BY te
 
 </body>
 </html>
-
