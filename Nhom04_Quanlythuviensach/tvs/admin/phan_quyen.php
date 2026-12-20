@@ -87,17 +87,7 @@ $thongBao = $thongBaoTheoKetQua[$maKetQua] ?? null;
 <head>
     <?php include __DIR__ . '/partials/head.php'; ?>
     <title>Phân quyền tài khoản | Thư viện</title>
-    <style>
-        /* Một vài kiểu đơn giản giúp bảng dễ đọc trên màn hình nhỏ. */
-        .permission-page { max-width: 1150px; margin: 28px auto; padding: 0 16px; }
-        .navbar-custom { margin-bottom: 20px; padding: 8px 14px; border-radius: 12px; background: #155e63; }
-        .navbar-custom .nav-link { color: #fff !important; opacity: 1; }
-        .navbar-custom .nav-link:hover { color: #d7f3ed !important; }
-        .permission-card { padding: 24px; border: 1px solid #dce5e8; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #173b4a12; }
-        .permission-card h1 { color: #155e63; }
-        .permission-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-        @media (max-width: 600px) { .permission-card { padding: 16px; } }
-    </style>
+    <link rel="stylesheet" href="/tvs/assests/css/pages/phanquyen.css">
 </head>
 <body class="bg-light">
     <main class="permission-page">

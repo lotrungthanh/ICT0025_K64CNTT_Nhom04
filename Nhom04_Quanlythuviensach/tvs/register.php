@@ -70,7 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $cardCheck->close();
 
                 $expiryDate = date('Y-m-d', strtotime('+1 year'));
-                $readerStatus = 'da_tra';
+                // Tài khoản độc giả mới bắt đầu ở trạng thái hoạt động.
+                $readerStatus = 'hoat_dong';
                 $phone = '';
                 $address = '';
                 $readerInsert = $conn->prepare(
