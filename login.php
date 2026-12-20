@@ -3,6 +3,8 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/db_connect.php';
 
 if (current_user()) {
+    // Làm mới vai trò từ CSDL trước khi đưa người dùng đang đăng nhập về đúng khu vực.
+    require_login();
     header('Location: /tvs/index.php');
     exit;
 }
@@ -51,6 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
             $next = $_POST['next'] ?? '';
             if (!is_string($next) || !str_starts_with($next, '/tvs/') || str_starts_with($next, '//')) {
+                $next = '';
+            }
+            // Không đưa tài khoản về nhầm khu vực nếu đường dẫn cũ không đúng vai trò.
+            if ($user['vai_tro'] === 'thu_thu' && !str_starts_with($next, '/tvs/thuthu/')) {
+                $next = '';
+            } elseif ($user['vai_tro'] === 'doc_gia' && !str_starts_with($next, '/tvs/docgia/')) {
                 $next = '';
             }
             if ($next === '') {

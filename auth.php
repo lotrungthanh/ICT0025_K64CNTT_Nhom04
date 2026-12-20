@@ -89,7 +89,13 @@ function require_admin(): void
 function require_tvsdocgia_access(): void
 {
     require_login();
-    if (!in_array($_SESSION['user']['vai_tro'] ?? '', ['doc_gia', 'quan_tri'], true)) {
+    $role = $_SESSION['user']['vai_tro'] ?? '';
+    if ($role === 'thu_thu') {
+        // Tài khoản vừa được nâng thành thủ thư: chuyển sang trang chủ để chọn giao diện đúng.
+        header('Location: /tvs/index.php');
+        exit;
+    }
+    if (!in_array($role, ['doc_gia', 'quan_tri'], true)) {
         deny_forbidden_access();
     }
 }
@@ -106,7 +112,13 @@ function require_docgia(): void
 function require_thuthu_access(): void
 {
     require_login();
-    if (!in_array($_SESSION['user']['vai_tro'] ?? '', ['thu_thu', 'quan_tri'], true)) {
+    $role = $_SESSION['user']['vai_tro'] ?? '';
+    if ($role === 'doc_gia') {
+        // Độc giả không vào khu vực thủ thư; chuyển họ về trang chủ theo vai trò.
+        header('Location: /tvs/index.php');
+        exit;
+    }
+    if (!in_array($role, ['thu_thu', 'quan_tri'], true)) {
         deny_forbidden_access();
     }
 }
