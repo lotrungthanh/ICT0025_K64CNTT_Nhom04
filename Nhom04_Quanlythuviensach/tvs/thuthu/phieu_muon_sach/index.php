@@ -268,7 +268,9 @@ async function locSach() {
             body: formData
         });
 
-        const ketQua = await docJSON(response);
+        const raw = await response.text();
+const clean = raw.replace(/^\uFEFF/, '').trim();
+const ketQua = JSON.parse(clean);
 
         if (!response.ok || !ketQua.success) {
             throw new Error(
@@ -337,7 +339,9 @@ document.getElementById('form-muon-sach').addEventListener(
                 body: formData
             });
 
-            const ketQua = await docJSON(response);
+            const raw = await response.text();
+const clean = raw.replace(/^\uFEFF/, '').trim();
+const ketQua = JSON.parse(clean);
 
             if (!response.ok || !ketQua.success) {
                 throw new Error(
