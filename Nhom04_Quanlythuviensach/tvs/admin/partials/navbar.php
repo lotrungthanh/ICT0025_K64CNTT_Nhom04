@@ -11,6 +11,7 @@ require_once __DIR__ . '/../auth.php';
                 <li class="nav-item"><a class="nav-link" href="/tvs/admin/index.php">Trang quản trị</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/admin/books.php">Quản lý sách</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/admin/the_loai/index.php">Thể loại</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tvs/admin/phan_quyen.php">Phân quyền</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/index.php">Khu vực thủ thư</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/sach.php">Xem và sửa sách</a></li>
                 <li class="nav-item"><a class="nav-link" href="/tvs/thuthu/baocao.php">Thống kê và báo cáo</a></li>
