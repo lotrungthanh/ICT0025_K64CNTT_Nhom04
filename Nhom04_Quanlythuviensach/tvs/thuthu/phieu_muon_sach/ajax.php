@@ -1,6 +1,6 @@
 <?php
 ob_start();
-
+ini_set('display_errors', '0');
 function send_json(array $payload, int $status = 200): void
 {
     if (ob_get_length()) {
