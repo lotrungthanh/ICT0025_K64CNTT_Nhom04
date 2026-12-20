@@ -5,7 +5,6 @@
  */
 require_once __DIR__ . '/auth.php';
 require_thuthu_access();
-
 require_once __DIR__ . '/../db_connect.php';
 require_once __DIR__ . '/../partials/book_helpers.php';
 require_once __DIR__ . '/../partials/csv_helpers.php';
