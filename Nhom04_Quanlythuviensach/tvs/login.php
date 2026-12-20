@@ -9,7 +9,9 @@ if (current_user()) {
 
 $error = '';
 $username = '';
-if (($_GET['registered'] ?? '') === '1') {
+if (($_GET['account'] ?? '') === 'unavailable') {
+    $error = 'Tài khoản đã bị khóa hoặc không còn tồn tại. Vui lòng liên hệ quản trị viên.';
+} elseif (($_GET['registered'] ?? '') === '1') {
     $error = 'Đăng ký thành công. Bạn có thể đăng nhập ngay.';
     $registeredCard = $_SESSION['registered_card'] ?? null;
     unset($_SESSION['registered_card']);

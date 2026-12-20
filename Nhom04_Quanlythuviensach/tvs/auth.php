@@ -50,6 +50,44 @@ function require_login(): void
         header('Location: /tvs/login.php?next=' . rawurlencode($next));
         exit;
     }
+
+    // Re-read the current role and status so locks and role changes apply to existing sessions too.
+    global $conn;
+    require_once __DIR__ . '/db_connect.php';
+    $accountId = (int)($_SESSION['user']['ma_nguoi_dung'] ?? 0);
+    if ($accountId < 1) {
+        $account = null;
+    } else {
+        $stmt = $conn->prepare(
+            'SELECT ma_nguoi_dung, ten_dang_nhap, ho_ten, vai_tro, trang_thai
+             FROM nguoi_dung WHERE ma_nguoi_dung = ? LIMIT 1'
+        );
+        $stmt->bind_param('i', $accountId);
+        $stmt->execute();
+        $account = $stmt->get_result()->fetch_assoc();
+    }
+
+    if (!$account || (int)$account['trang_thai'] !== 1) {
+        $_SESSION = [];
+        session_destroy();
+        header('Location: /tvs/login.php?account=unavailable');
+        exit;
+    }
+
+    if (!in_array($account['vai_tro'], ['quan_tri', 'thu_thu', 'doc_gia'], true)) {
+        $_SESSION = [];
+        session_destroy();
+        header('Location: /tvs/login.php?account=unavailable');
+        exit;
+    }
+
+    // Update cached identity and permissions before any role-specific guard runs.
+    $_SESSION['user'] = [
+        'ma_nguoi_dung' => (int)$account['ma_nguoi_dung'],
+        'ten_dang_nhap' => $account['ten_dang_nhap'],
+        'ho_ten' => $account['ho_ten'],
+        'vai_tro' => $account['vai_tro'],
+    ];
 }
 
 function require_admin(): void
