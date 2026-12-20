@@ -82,5 +82,6 @@ while ($book = $result->fetch_assoc()) {
     csv_write_row($output, $row);
 }
 
+
 fclose($output);
 exit;
