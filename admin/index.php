@@ -29,6 +29,9 @@ require_admin();
             <a class="dashboard-action" href="/tvs/thuthu/baocao.php">
                 <span class="action-title">Thống kê và báo cáo</span>
             </a>
+            <a class="dashboard-action" href="/tvs/admin/phan_quyen.php">
+                <span class="action-title">Phân quyền tài khoản</span>
+            </a>
             <a class="dashboard-action dashboard-logout" href="/tvs/logout.php">
                 <span class="action-title">Đăng xuất</span>
             </a>

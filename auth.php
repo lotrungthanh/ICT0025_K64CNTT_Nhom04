@@ -50,6 +50,32 @@ function require_login(): void
         header('Location: /tvs/login.php?next=' . rawurlencode($next));
         exit;
     }
+
+    // Đọc lại vai trò và trạng thái từ CSDL để quyền mới có hiệu lực ngay.
+    // Nhờ vậy, tài khoản đã bị khóa cũng không thể tiếp tục dùng phiên cũ.
+    global $conn;
+    require_once __DIR__ . '/db_connect.php';
+
+    $accountId = (int)($_SESSION['user']['ma_nguoi_dung'] ?? 0);
+    $stmt = $conn->prepare(
+        'SELECT ten_dang_nhap, ho_ten, vai_tro, trang_thai FROM nguoi_dung WHERE ma_nguoi_dung = ? LIMIT 1'
+    );
+    $stmt->bind_param('i', $accountId);
+    $stmt->execute();
+    $account = $stmt->get_result()->fetch_assoc();
+
+    if (!$account || (int)$account['trang_thai'] !== 1) {
+        // Xóa phiên của tài khoản không còn hoạt động.
+        $_SESSION = [];
+        session_destroy();
+        header('Location: /tvs/login.php?locked=1');
+        exit;
+    }
+
+    // Cập nhật vai trò trong phiên nếu quản trị viên vừa thay đổi quyền.
+    $_SESSION['user']['ten_dang_nhap'] = $account['ten_dang_nhap'];
+    $_SESSION['user']['ho_ten'] = $account['ho_ten'];
+    $_SESSION['user']['vai_tro'] = $account['vai_tro'];
 }
 
 function require_admin(): void

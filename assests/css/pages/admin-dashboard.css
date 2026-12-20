@@ -140,7 +140,8 @@ body.admin-dashboard {
 .dashboard-action:nth-child(2)::before { content: "02"; }
 .dashboard-action:nth-child(3)::before { content: "03"; }
 .dashboard-action:nth-child(4)::before { content: "04"; }
-.dashboard-action:nth-child(5)::before { content: "↗"; }
+.dashboard-action:nth-child(5)::before { content: "05"; }
+.dashboard-action:nth-child(6)::before { content: "↗"; }
 
 .action-title {
     display: block;
